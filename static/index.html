@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TerraLens AI — Evidence-First Earth Observation Intelligence</title>
+<script>
+window.addEventListener("error",function(event){
+  var footer=document.getElementById("lfoot");
+  if(footer){
+    footer.textContent="JavaScript error: "+(event.message||"unknown")+" at "+(event.filename||"")+" "+(event.lineno||"");
+  }
+});
+</script>
+<script>try{var _t=localStorage.getItem("tl-theme")||"midnight";if(_t==="auto")_t=matchMedia("(prefers-color-scheme: light)").matches?"daylight":"midnight";document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background-attachment:fixed;background:radial-gradient(1200px 700px at 12% -10%,var(--glow1) 0%,transparent 60%),radial-gradient(900px 600px at 100% 0%,var(--glow2) 0%,transparent 55%),var(--bg);
+color:var(--txt);font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}button{font-family:inherit}
+.hidden{display:none!important}
+/* ---------- landing ---------- */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 20px 60px}
+.lnav{width:100%;max-width:1080px;display:flex;align-items:center;gap:12px;padding:18px 4px}
+.lnav .sp{flex:1}.btn{background:var(--grad);color:var(--gradfg);border:0;border-radius:10px;
+padding:11px 22px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--inset2);border:1px solid var(--line);color:var(--dim);font-weight:600}
+.btn.ghost:hover{color:var(--txt);border-color:var(--acc)}
+.btn.sm{padding:7px 13px;font-size:12px}.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.hero{max-width:1080px;text-align:left;padding:56px 4px 10px;width:100%}
+.hero .k{font-size:12px;letter-spacing:3px;color:var(--grn);font-weight:700}
+.hero h1{font-size:52px;line-height:1.05;margin:14px 0 6px;font-weight:750;letter-spacing:-1px}
+.hero h1 .g{background:linear-gradient(135deg,var(--acc),var(--grn));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:18px;color:var(--dim);max-width:640px;margin:10px 0 26px}
+.steps{max-width:1080px;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:44px}
+.step{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.step .n{font-size:11px;color:var(--acc);font-weight:700;letter-spacing:2px}
+.step h3{margin:6px 0 4px;font-size:15px}.step p{margin:0;font-size:12.5px;color:var(--dim)}
+.lfoot{margin-top:44px;color:var(--dim);font-size:12px;text-align:center;max-width:1080px}
+/* ---------- workspace ---------- */
+#ws{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header.top{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid var(--line);
+background:var(--hdrbg);backdrop-filter:blur(10px);flex:0 0 auto}
+header.top h1{font-size:15px;margin:0;font-weight:700}
+header.top .sub{font-size:10.5px;color:var(--dim);letter-spacing:1.5px}
+.chips{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:10.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--dim);background:var(--inset);white-space:nowrap}
+.chip.live{color:var(--grn);border-color:color-mix(in srgb,var(--grn) 45%,var(--line));background:color-mix(in srgb,var(--grn) 14%,var(--panel))}
+.chip.warn{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 45%,var(--line))}.chip.geo{color:var(--acc);border-color:var(--onl)}
+.layout{position:relative;flex:1;display:grid;grid-template-columns:var(--sidebar-width,280px) minmax(0,1fr) minmax(0,372px);gap:12px;padding:12px;min-height:0;min-width:0;transition:grid-template-columns .22s ease}
+#ws[data-sidebar-mode="overlay"] .layout{grid-template-columns:minmax(0,1fr) minmax(0,372px)}
+#ws[data-sidebar-visible="false"] .layout{grid-template-columns:0px minmax(0,1fr) minmax(0,372px)}
+nav.side{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--r);
+padding:10px;display:flex;flex-direction:column;gap:2px;overflow-x:hidden;overflow-y:auto;position:relative;width:var(--sidebar-width,280px);min-width:0;transition:opacity .18s ease,transform .22s ease,width .22s ease,padding .22s ease,border-width .22s ease,visibility 0s}
+#ws[data-sidebar-mode="overlay"] nav.side{position:absolute;z-index:40;left:12px;top:12px;bottom:12px;width:var(--sidebar-width,280px);overflow-x:hidden;overflow-y:auto;box-shadow:0 12px 36px var(--shadow)}
+#ws[data-sidebar-visible="false"] nav.side{width:0;padding-left:0;padding-right:0;border-width:0;opacity:0;transform:translateX(-12px);visibility:hidden;pointer-events:none;overflow:hidden;transition-delay:0s,0s,0s,0s,0s,.22s}
+.sidebar-resize{position:absolute;z-index:2;top:0;right:0;bottom:0;width:10px;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+.sidebar-resize:after{content:"";width:2px;height:42px;border-radius:2px;background:transparent;transition:background .15s ease,height .15s ease}
+.sidebar-resize:hover:after,.sidebar-resize:focus-visible:after{height:64px;background:var(--acc)}
+.sidebar-resizing,.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
+.sidebar-control{white-space:nowrap;flex:0 0 auto}
+#sidebar-restore{display:none;position:fixed;z-index:60;left:8px;top:50%;transform:translateY(-50%);box-shadow:0 5px 18px var(--shadow)}
+#ws[data-sidebar-visible="false"] #sidebar-restore{display:inline-flex}
+header.top .sidebar-control{padding:5px 9px}
+header.top .sidebar-control:focus-visible{outline-offset:2px}
+nav.side .nl{font-size:10px;letter-spacing:1.5px;color:var(--dim);padding:8px 10px 4px;text-transform:uppercase}
+.nitem{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--dim);border:1px solid transparent}
+.nitem:hover{color:var(--txt);background:var(--hov)}.nitem.on{color:var(--onfg);background:var(--on);border-color:var(--onl)}
+.nitem .dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--grn)}
+main.center{min-height:0;min-width:0;display:flex;flex-direction:column;gap:12px;overflow:auto;overflow-x:hidden;padding-right:2px}
+.center>*{min-width:0;max-width:100%}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--r);min-width:0;max-width:100%}
+.card .ch{padding:10px 14px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:1px;
+text-transform:uppercase;color:var(--dim);display:flex;gap:8px;align-items:center}
+.card .cb{padding:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1250px){.layout{grid-template-columns:var(--sidebar-width,280px) minmax(0,1fr)}#ws[data-sidebar-mode="overlay"] .layout{grid-template-columns:minmax(0,1fr)}#ws[data-sidebar-visible="false"] .layout{grid-template-columns:0px minmax(0,1fr)}.right{grid-column:1/-1;height:min(620px,80dvh);min-height:420px}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--inset);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.stat .l{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+table.t{width:100%;border-collapse:collapse;font-size:12px}
+table.t td,table.t th{padding:6px 8px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+table.t th{color:var(--dim);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+code,kbd{background:var(--inset);padding:1px 6px;border-radius:5px;font-size:11.5px;font-family:ui-monospace,monospace}
+.empty{color:var(--dim);text-align:center;font-size:12.5px;padding:30px 16px;line-height:1.7}
+.pill{font-size:10px;padding:2.5px 9px;border-radius:999px;background:var(--inset);border:1px solid var(--line);color:var(--dim);letter-spacing:.3px;white-space:nowrap}
+.pill.i{color:var(--acc);border-color:var(--onl)}.pill.c{color:var(--grn);border-color:color-mix(in srgb,var(--grn) 45%,var(--line))}
+.pill.w{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 45%,var(--line))}.pill.r{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.sev{font-weight:800;letter-spacing:1px;font-size:12px;padding:4px 14px;border-radius:8px}
+.sev.LOW{background:color-mix(in srgb,var(--grn) 16%,var(--panel));color:var(--grn)}.sev.MEDIUM{background:color-mix(in srgb,var(--amb) 16%,var(--panel));color:var(--amb)}.sev.HIGH{background:color-mix(in srgb,var(--red) 16%,var(--panel));color:var(--red)}
+/* viewer */
+.vwrap{display:flex;flex-direction:column;min-height:0}
+.vtools{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.tab{font-size:11.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--inset);color:var(--dim);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--txt)}.tab.on{background:var(--grad);color:var(--gradfg);border-color:transparent;font-weight:650}
+.vbtn{font-size:11px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--inset);color:var(--dim);cursor:pointer}
+.vbtn:hover{color:var(--txt);border-color:var(--acc)}.vbtn.on{color:var(--onfg);background:var(--on);border-color:var(--acc)}
+.vstage{position:relative;height:430px;overflow:hidden;background:var(--stage);border-radius:0 0 11px 11px;cursor:grab}
+.vstage.inspect{cursor:crosshair}.vstage.measure{cursor:crosshair}.vstage.box{cursor:crosshair}.vstage.marker{cursor:copy}
+.vstage img.lyr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;pointer-events:none;user-select:none}
+#svgov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.vhud{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:70%}
+.vhud2{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-direction:column;align-items:flex-end}
+.vcoords{position:absolute;right:10px;bottom:10px;font-size:11px;color:var(--dim);background:var(--ovbg);
+border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.vlegend{position:absolute;left:10px;top:10px;background:var(--ovbg);border:1px solid var(--line);
+border-radius:9px;padding:8px 10px;font-size:10.5px;max-width:220px}
+.vlegend .lr{display:flex;gap:7px;align-items:center;margin:2px 0}
+.vlegend .sw{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+input[type=range]{accent-color:var(--acc)}
+input[type=text],input[type=number],select{width:100%;background:var(--inset);border:1px solid var(--line);color:var(--txt);
+padding:8px 10px;border-radius:9px;font-size:13px;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--acc)}
+label.f{display:block;font-size:10.5px;color:var(--dim);margin:12px 0 5px;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;background:var(--inset);font-size:12px}
+.drop:hover{border-color:var(--acc)}.thumb{width:100%;border-radius:8px;margin-top:8px;border:1px solid var(--line);display:block;max-height:150px;object-fit:contain}
+.hint{font-size:11px;color:var(--dim);margin-top:7px;line-height:1.5}
+.err{color:var(--red);font-size:12px;margin-top:9px;padding:8px 10px;background:color-mix(in srgb,var(--red) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--red) 45%,var(--line));border-radius:8px}
+/* right assistant */
+.right{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--r);
+display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.chat{flex:1 1 0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.msg{max-width:97%;padding:9px 12px;border-radius:11px;font-size:12.8px;line-height:1.6}
+.me{align-self:flex-end;background:var(--mebg);color:var(--mefg);border-bottom-right-radius:4px}
+.ai{align-self:flex-start;background:var(--inset2);border:1px solid var(--line);border-bottom-left-radius:4px;width:100%}
+.ai b{color:var(--txt)}.meta{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+details.ev{margin-top:8px}details.ev summary{cursor:pointer;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+details.ev summary:hover{color:var(--acc)}
+.evrow{font-size:10.5px;color:var(--dim);padding:5px 0;border-bottom:1px dashed var(--line2)}
+.evrow .k{color:var(--txt);font-family:ui-monospace,monospace;font-size:10px}
+.ovthumb{width:100%;border-radius:8px;margin-top:8px;border:1px solid var(--line);cursor:zoom-in}
+.askbar{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;background:var(--inset);flex:0 0 auto;min-width:0}
+.askbar input[type=text]{flex:1 1 auto;width:auto;min-width:0}
+.askbar button{width:auto;margin:0;flex:0 0 auto}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 10px;background:var(--inset);max-height:98px;overflow-y:auto;overflow-x:hidden;min-width:0;flex:0 0 auto}
+.sg{font-size:10.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--inset2);color:var(--dim);cursor:pointer;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sg:hover{color:var(--txt);border-color:var(--acc)}
+/* compare slider */
+.cmp{position:relative;width:100%;height:clamp(280px,48vh,520px);overflow:hidden;border-radius:10px;background:var(--stage)}
+.cmp img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.cmp .top{clip-path:inset(0 50% 0 0)}.cmp .dl{position:absolute;top:8px;font-size:10px;padding:2px 9px;border-radius:99px;background:var(--ovbg);border:1px solid var(--line)}
+/* misc */
+.legendbar{height:5px;background:var(--inset);border-radius:5px;overflow:hidden;margin-top:3px}
+.legendbar i{display:block;height:100%}
+.sampgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.archive-tools{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.archive-paging{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.archive-paging span{font-size:11px;color:var(--dim);min-width:100px;text-align:center}
+.archive-samp{min-width:0}
+.samp{border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--inset)}
+.samp:hover{border-color:var(--acc)}.samp img{width:100%;height:92px;object-fit:cover;display:block}
+.samp div{font-size:11px;padding:6px 8px;color:var(--dim)}
+.modal{position:fixed;inset:0;background:var(--modalbg);display:none;align-items:center;justify-content:center;z-index:99;padding:24px}
+.modal.on{display:flex}.modal .box{max-width:860px;width:100%;max-height:92vh;overflow:auto}
+.modal img{max-width:100%;border-radius:10px}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;
+animation:sp .8s linear infinite;display:inline-block;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px}
+.toastmsg{background:var(--hov);border:1px solid var(--acc);border-radius:10px;padding:9px 16px;font-size:12.5px;box-shadow:0 8px 30px var(--shadow)}
+canvas.hist{width:100%;height:150px;background:var(--inset);border:1px solid var(--line);border-radius:9px}
+.kv{font-size:12px;display:grid;grid-template-columns:150px 1fr;gap:4px 10px}
+.kv dt{color:var(--dim)}.kv dd{margin:0;word-break:break-word}
+
+/* ---------- themes (CSS variables) ---------- */
+:root,[data-theme="midnight"]{--bg:#070b14;--panel:#0d1424;--panel2:#101a30;--line:#1e2a44;--line2:#16213a;--txt:#e6edf7;--dim:#8ea0bd;
+--acc:#4da3ff;--grn:#22d39a;--amb:#ffb020;--red:#ff5c5c;--inset:#0a1120;--inset2:#0c1526;--hov:#101a30;--on:#12244a;--onl:#1c3a5e;--onfg:#fff;
+--stage:#05080f;--hdrbg:rgba(9,14,25,.88);--ovbg:rgba(5,8,15,.85);--modalbg:rgba(3,6,12,.93);--glow1:#12203a;--glow2:#0d2b2a;
+--grad:linear-gradient(135deg,#2f7fe0,#1fb98a);--gradfg:#fff;--mebg:linear-gradient(135deg,#2b5fa8,#20806a);--mefg:#fff;--shadow:rgba(0,0,0,.5);color-scheme:dark}
+[data-theme="daylight"]{--bg:#f3f6fb;--panel:#ffffff;--panel2:#f7f9fd;--line:#d6deec;--line2:#e6ebf5;--txt:#172033;--dim:#566580;
+--acc:#1f6feb;--grn:#0b7d57;--amb:#a45f00;--red:#d6303a;--inset:#f1f4fa;--inset2:#eef2f9;--hov:#eaf0fb;--on:#dce9ff;--onl:#b7d0fb;--onfg:#0b3a8a;
+--stage:#1b2230;--hdrbg:rgba(255,255,255,.92);--ovbg:rgba(255,255,255,.9);--modalbg:rgba(20,28,45,.62);--glow1:#dfeaff;--glow2:#dff5ec;
+--grad:linear-gradient(135deg,#1f6feb,#0e9f77);--gradfg:#fff;--mebg:linear-gradient(135deg,#1f6feb,#0e9f77);--mefg:#fff;--shadow:rgba(30,50,90,.22);color-scheme:light}
+[data-theme="forest"]{--bg:#08110c;--panel:#0f1c14;--panel2:#13251a;--line:#22402d;--line2:#1a3223;--txt:#e4f1e8;--dim:#8fb09b;
+--acc:#5ccf8b;--grn:#a3e635;--amb:#f5b942;--red:#ff7a6b;--inset:#0b1710;--inset2:#0d1b13;--hov:#142a1c;--on:#17362a;--onl:#2a5a40;--onfg:#fff;
+--stage:#040a06;--hdrbg:rgba(8,17,12,.9);--ovbg:rgba(4,10,6,.85);--modalbg:rgba(2,6,3,.93);--glow1:#12301f;--glow2:#1b2a10;
+--grad:linear-gradient(135deg,#2f9e5f,#8bc34a);--gradfg:#06150c;--mebg:linear-gradient(135deg,#287a4b,#5f8f2a);--mefg:#fff;--shadow:rgba(0,0,0,.55);color-scheme:dark}
+[data-theme="ocean"]{--bg:#04141c;--panel:#08222e;--panel2:#0b2b3a;--line:#134457;--line2:#0e3343;--txt:#e2f4fa;--dim:#86b3c4;
+--acc:#34c3ff;--grn:#2de2c0;--amb:#ffc247;--red:#ff6b7d;--inset:#061b26;--inset2:#072230;--hov:#0d3243;--on:#0f3d55;--onl:#1d6a8c;--onfg:#fff;
+--stage:#02090d;--hdrbg:rgba(4,20,28,.9);--ovbg:rgba(2,9,13,.85);--modalbg:rgba(1,6,9,.93);--glow1:#0a3550;--glow2:#06403c;
+--grad:linear-gradient(135deg,#1596d6,#14c8a8);--gradfg:#02141c;--mebg:linear-gradient(135deg,#1479a8,#109a85);--mefg:#fff;--shadow:rgba(0,0,0,.55);color-scheme:dark}
+[data-theme="dusk"]{--bg:#130d09;--panel:#1e1510;--panel2:#271c15;--line:#4a3426;--line2:#35251b;--txt:#f6eadf;--dim:#b9a08c;
+--acc:#ff9a3c;--grn:#9be15d;--amb:#ffd166;--red:#ff6b5e;--inset:#19110c;--inset2:#1c130e;--hov:#2c2018;--on:#3a2616;--onl:#6b4423;--onfg:#fff;
+--stage:#0a0604;--hdrbg:rgba(19,13,9,.9);--ovbg:rgba(10,6,4,.85);--modalbg:rgba(8,4,2,.93);--glow1:#3a2010;--glow2:#2d1a0c;
+--grad:linear-gradient(135deg,#e07a1f,#d9a21b);--gradfg:#1a0d02;--mebg:linear-gradient(135deg,#b4621a,#8a6a16);--mefg:#fff;--shadow:rgba(0,0,0,.55);color-scheme:dark}
+[data-theme="contrast"]{--bg:#000;--panel:#000;--panel2:#0a0a0a;--line:#ffffff;--line2:#6a6a6a;--txt:#ffffff;--dim:#d4d4d4;
+--acc:#ffe600;--grn:#3dff9a;--amb:#ffb000;--red:#ff6a6a;--inset:#000;--inset2:#000;--hov:#1d1d1d;--on:#ffe600;--onl:#ffffff;--onfg:#000;
+--stage:#000;--hdrbg:#000;--ovbg:rgba(0,0,0,.92);--modalbg:rgba(0,0,0,.96);--glow1:#000;--glow2:#000;
+--grad:linear-gradient(135deg,#ffe600,#ffe600);--gradfg:#000;--mebg:#1d1d1d;--mefg:#fff;--shadow:rgba(0,0,0,.8);color-scheme:dark}
+.lg1{stroke:var(--acc)}.lg2{stroke:var(--grn)}.lg3{fill:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.themesel{background:var(--inset);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11px;width:auto;cursor:pointer}
+.tthumb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tcard{border:2px solid var(--line);border-radius:11px;padding:8px;cursor:pointer;background:var(--inset);text-align:left;color:var(--txt);font:inherit}
+.tcard:hover{border-color:var(--acc)}.tcard.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.tcard .sw{display:flex;height:34px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin-bottom:7px}
+.tcard .sw i{flex:1}.tcard b{font-size:12px;display:block}.tcard span{font-size:10.5px;color:var(--dim)}
+.rgrid .tthumb{grid-template-columns:1fr 1fr}.rgrid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:12px;align-items:start}
+.chk{display:flex;gap:7px;align-items:center;font-size:12px;margin:5px 0;cursor:pointer}.chk input{width:auto}
+.ovimg{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.lvl{font-size:10px;font-weight:800;padding:2px 9px;border-radius:99px;border:1px solid currentColor}
+.lvl.LOW{color:var(--grn)}.lvl.MEDIUM{color:var(--amb)}.lvl.HIGH{color:var(--red)}
+.evcard{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:9px;padding:10px 12px;margin:8px 0;background:var(--inset)}
+.zbar{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
+/* ---------- responsive layout fixes ---------- */
+#ws{height:100vh;height:100dvh}
+.vstage{touch-action:none}.card .cb{overflow-x:auto}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+header.top{flex-wrap:wrap}
+@media(max-width:1250px){
+ #ws{height:auto;min-height:100dvh;overflow:visible}
+ .layout{grid-template-columns:var(--sidebar-width,280px) minmax(0,1fr)}
+ #ws[data-sidebar-mode="overlay"] .layout{grid-template-columns:minmax(0,1fr)}
+ #ws[data-sidebar-visible="false"] .layout{grid-template-columns:0px minmax(0,1fr)}
+ main.center{overflow:visible;padding-right:0}
+ .right{grid-column:1/-1;height:min(620px,80dvh);min-height:420px}
+ nav.side{align-self:start;position:sticky;top:8px;max-height:calc(100dvh - 16px)}
+ #ws[data-sidebar-mode="overlay"] nav.side{position:absolute;left:8px;top:8px;bottom:auto;width:min(var(--sidebar-width,280px),calc(100vw - 32px));max-height:calc(100dvh - 120px)}
+ .rgrid{grid-template-columns:1fr}}
+@media(min-width:861px) and (max-width:1250px){
+ .layout{grid-template-columns:var(--sidebar-width,280px) minmax(0,1fr) minmax(280px,320px)}
+ #ws[data-sidebar-mode="overlay"] .layout,#ws[data-sidebar-visible="false"] .layout{grid-template-columns:minmax(0,1fr) minmax(280px,320px)}
+ .right{grid-column:auto;position:sticky;top:8px;align-self:start;height:min(620px,80dvh);min-height:420px}
+}
+@media(min-width:861px) and (max-width:1023px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+ .layout{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}
+ .archive-tools{grid-template-columns:minmax(0,1fr)}
+ #ws[data-sidebar-mode="overlay"] .layout,#ws[data-sidebar-visible="false"] .layout{grid-template-columns:minmax(0,1fr)}
+ nav.side{flex-direction:row;overflow-x:auto;overflow-y:hidden;position:sticky;top:0;z-index:30;width:auto;max-height:none;padding:6px;gap:4px;border-radius:10px}
+ nav.side .nl{display:none}.nitem{white-space:nowrap;flex:0 0 auto}
+ #ws[data-sidebar-mode="overlay"] nav.side{flex-direction:column;overflow:auto;position:absolute;left:8px;top:8px;bottom:auto;width:min(var(--sidebar-width,280px),calc(100vw - 32px));max-height:calc(100dvh - 120px)}
+ #ws[data-sidebar-visible="false"] nav.side{position:absolute;left:8px;top:8px;bottom:auto;width:0;height:0;max-height:0}
+ #ws[data-sidebar-mode="fixed"] .sidebar-resize{display:none}
+ .grid2,.grid3{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row2{grid-template-columns:minmax(0,1fr)}.vstage{height:min(340px,52dvh)}.cmp{height:min(300px,50dvh)}
+ .kv{grid-template-columns:105px 1fr}.chips{margin-left:0;justify-content:flex-start}
+ header.top .sub{display:none}.lnav{flex-wrap:wrap}.hero{padding-top:30px}
+ header.top .sidebar-control{font-size:10px;padding:5px 7px}
+ .vhud{max-width:55%}.vlegend{max-width:150px;font-size:9.5px}.modal{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= LANDING ================= -->
+<div id="landing">
+  <div class="lnav">
+    <svg width="32" height="32" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="15" class="lg1" stroke-width="2.2"/><ellipse cx="24" cy="24" rx="15" ry="6.5" class="lg2" stroke-width="1.6" opacity=".85"/><circle cx="24" cy="24" r="4.2" class="lg3"/></svg>
+    <div><b>TERRALENS AI</b><div style="font-size:10.5px;color:var(--dim);letter-spacing:2px">EARTH OBSERVATION INTELLIGENCE</div></div>
+    <div class="sp"></div><span class="chip" id="lver">v…</span><select class="themesel" aria-label="Colour theme" title="Colour theme"></select>
+  </div>
+  <div class="hero">
+    <div class="k">EVIDENCE-FIRST · OFFLINE · REPRODUCIBLE</div>
+    <h1>Ask Questions.<br/><span class="g">Explore Earth.</span></h1>
+    <p class="sub">An evidence-first intelligence platform for understanding satellite imagery. Natural-language queries answered with pixel-derived measurements, visual proof and an auditable evidence trail — never invented numbers.</p>
+    <div class="btnrow">
+      <button class="btn" id="cta-analyze">Analyze a Scene</button>
+      <button class="btn ghost" id="cta-demo">Explore Demo</button>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="n">01 — ASK</div><h3>Natural queries</h3><p>Ask about land cover, objects, indices and change in plain English.</p></div>
+    <div class="step"><div class="n">02 — MEASURE</div><h3>Pixel-derived metrics</h3><p>Areas, counts, indices and transitions computed from the image.</p></div>
+    <div class="step"><div class="n">03 — EXPLAIN</div><h3>Transparent evidence</h3><p>Every answer cites its method, pixels and limitations.</p></div>
+    <div class="step"><div class="n">04 — COMPARE</div><h3>Temporal analysis</h3><p>Co-registered before/after change detection with severity.</p></div>
+    <div class="step"><div class="n">05 — REPORT</div><h3>Reproducible outputs</h3><p>Versioned reports and history you can re-run and audit.</p></div>
+  </div>
+  <div class="lfoot" id="lfoot">Loading…</div>
+</div>
+
+<!-- ================= WORKSPACE ================= -->
+<div id="ws" class="hidden">
+<header class="top">
+  <button class="vbtn sidebar-control" id="sidebar-toggle" type="button" aria-label="Hide navigation sidebar" title="Toggle sidebar (Ctrl+B)">☰</button>
+  <svg width="28" height="28" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="15" class="lg1" stroke-width="2.2"/><ellipse cx="24" cy="24" rx="15" ry="6.5" class="lg2" stroke-width="1.6" opacity=".85"/><circle cx="24" cy="24" r="4.2" class="lg3"/></svg>
+  <div><h1>TERRALENS AI</h1><div class="sub">EARTH OBSERVATION INTELLIGENCE</div></div>
+  <div class="chips">
+    <button class="vbtn sidebar-control" id="sidebar-pin" type="button" aria-pressed="true" title="Switch sidebar position mode">📌 Fixed</button>
+    <select class="themesel" aria-label="Colour theme" title="Colour theme"></select>
+    <span class="chip" id="c-home" style="cursor:pointer">← Landing</span>
+    <span class="chip" id="c-geo">no scene</span>
+    <span class="chip" id="c-sess">no session</span>
+    <span class="chip live" id="c-status">● ready</span>
+  </div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav">
+  <div class="nl">Workspace</div>
+  <div class="nitem" data-v="overview">◉ Overview</div>
+  <div class="nitem" data-v="scenes">▦ Scenes</div>
+  <div class="nitem" data-v="analyze">⬆ Analyze</div>
+  <div class="nl">Intelligence</div>
+  <div class="nitem" data-v="compare">◐ Compare</div>
+  <div class="nitem" data-v="change">⚡ Change Detection</div>
+  <div class="nitem" data-v="landcover">▣ Land Cover</div>
+  <div class="nitem" data-v="spectral">≋ Spectral Analysis</div>
+  <div class="nitem" data-v="objects">◎ Objects</div>
+  <div class="nitem" data-v="insights">✦ Insights</div>
+  <div class="nitem" data-v="evidence">⧉ Evidence</div>
+  <div class="nl">Outputs</div>
+  <div class="nitem" data-v="reports">▤ Reports</div>
+  <div class="nitem" data-v="history">↺ History</div>
+  <div class="nitem" data-v="settings">⚙ Settings</div>
+  <div class="sidebar-resize" id="sidebar-resize" role="separator" aria-orientation="vertical" aria-label="Resize navigation sidebar" aria-valuemin="200" aria-valuemax="420" aria-valuenow="280" tabindex="0"></div>
+</nav>
+<main class="center" id="center"></main>
+<aside class="right">
+  <div style="padding:10px 14px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:1px;color:var(--dim);display:flex;gap:8px;align-items:center">
+    QUERY ASSISTANT
+    <label style="margin-left:auto;font-size:10px;display:flex;gap:5px;align-items:center;cursor:pointer;text-transform:none;letter-spacing:0">
+      <input type="checkbox" id="explainmode" style="width:auto"/> Explain mode</label>
+  </div>
+  <div class="chat" id="chat"><div class="empty">Analyze a scene, then ask anything.<br/>Every answer is grounded in measured evidence.</div></div>
+  <div class="sugg" id="sugg"></div>
+  <div class="askbar"><input type="text" id="q" placeholder="e.g. How much of this scene is water?" disabled/><button class="btn sm" id="send" disabled>Ask</button></div>
+</aside>
+</div>
+<button class="vbtn sidebar-control" id="sidebar-restore" type="button" aria-label="Show navigation sidebar">☰ Show navigation</button>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="modalbox"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const S={data:null,session:null,view:"overview",tab:"landcover",indices:null,objects:null,evidence:[],
+queries:[],history:[],samples:[],providers:[],sensors:[],health:null,version:null,explain:false,
+archive:{items:[],total:0,offset:0,limit:24,split:"",query:"",loading:false,error:""},
+z:1,tx:0,ty:0,mode:"pan",measure:[],markers:[],box:null,bench:null,reportHtml:"",
+settings:{gsd:10,k:7,adaptive:false,sensor:""},sidebar:{visible:true,width:280,mode:"fixed"},
+file1:null,file2:null,sample1:null,sample2:null};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>").replace(/^- (.+)$/gm,"• $1").replace(/\n/g,"<br/>")}
+function toast(m){const d=document.createElement("div");d.className="toastmsg";d.textContent=m;$("#toast").appendChild(d);setTimeout(()=>d.remove(),3400)}
+async function api(path,opts){const r=await fetch(path,opts);const ct=r.headers.get("content-type")||"";
+if(!r.ok){let m="request failed";try{const j=await r.json();m=j.detail||(j.errors&&j.errors[0]&&j.errors[0].message)||m}catch(e){}throw new Error(m)}
+return ct.includes("application/json")?r.json():r.text()}
+const jget=p=>api(p);
+function modal(html){$("#modalbox").innerHTML=html;$("#modal").classList.add("on")}
+$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("on")};
+
+
+/* ================= UI themes ================= */
+const UI_THEMES=[
+ {id:"auto",name:"Auto (system)",sw:["#070b14","#f3f6fb","#4da3ff","#1f6feb"]},
+ {id:"midnight",name:"Midnight",sw:["#070b14","#0d1424","#4da3ff","#22d39a"]},
+ {id:"daylight",name:"Daylight",sw:["#f3f6fb","#ffffff","#1f6feb","#0b7d57"]},
+ {id:"forest",name:"Forest",sw:["#08110c","#0f1c14","#5ccf8b","#a3e635"]},
+ {id:"ocean",name:"Ocean",sw:["#04141c","#08222e","#34c3ff","#2de2c0"]},
+ {id:"dusk",name:"Dusk",sw:["#130d09","#1e1510","#ff9a3c","#9be15d"]},
+ {id:"contrast",name:"High contrast",sw:["#000000","#000000","#ffe600","#3dff9a"]}];
+function applyTheme(id){S.theme=id;try{localStorage.setItem("tl-theme",id)}catch(e){}
+  const eff=id==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"daylight":"midnight"):id;
+  document.documentElement.setAttribute("data-theme",eff);
+  $$(".themesel").forEach(x=>x.value=id);$$(".tcard[data-ui]").forEach(x=>x.classList.toggle("on",x.dataset.ui===id));
+  if(S.view==="spectral"&&S.data&&S.indices)showView("spectral")}
+function initThemes(){let t="midnight";try{t=localStorage.getItem("tl-theme")||"midnight"}catch(e){}
+  $$(".themesel").forEach(sel=>{sel.innerHTML=UI_THEMES.map(x=>`<option value="${x.id}">◐ ${x.name}</option>`).join("");sel.onchange=e=>applyTheme(e.target.value)});
+  applyTheme(t);try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(S.theme==="auto")applyTheme("auto")})}catch(e){}}
+function appearanceHTML(){return `<div class="card"><div class="ch">Appearance</div><div class="cb"><div class="tthumb">${UI_THEMES.map(x=>`<button class="tcard${S.theme===x.id?" on":""}" data-ui="${x.id}"><div class="sw">${x.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</div><b>${x.name}</b></button>`).join("")}</div><div class="hint">Your choice is remembered in this browser. “Auto” follows your system light/dark setting.</div></div></div>`}
+function wireThemeTiles(){$$(".tcard[data-ui]").forEach(b=>b.onclick=()=>applyTheme(b.dataset.ui))}
+
+/* ================= Sidebar preferences ================= */
+const SIDEBAR_STORAGE_KEY="tl-sidebar";
+const SIDEBAR_MIN_WIDTH=200, SIDEBAR_MAX_WIDTH=420;
+function clampSidebarWidth(width){return Math.min(SIDEBAR_MAX_WIDTH,Math.max(SIDEBAR_MIN_WIDTH,width))}
+function loadSidebarPreferences(){
+  const prefs={visible:true,width:280,mode:"fixed"};
+  try{
+    const saved=JSON.parse(localStorage.getItem(SIDEBAR_STORAGE_KEY)||"null");
+    if(saved&&typeof saved==="object"){
+      if(typeof saved.visible==="boolean")prefs.visible=saved.visible;
+      if(Number.isFinite(saved.width))prefs.width=clampSidebarWidth(saved.width);
+      if(saved.mode==="fixed"||saved.mode==="overlay")prefs.mode=saved.mode;
+    }
+  }catch(e){}
+  return prefs;
+}
+function syncSidebarControls(){
+  const ws=$("#ws"),toggle=$("#sidebar-toggle"),pin=$("#sidebar-pin"),handle=$("#sidebar-resize");
+  ws.dataset.sidebarVisible=String(S.sidebar.visible);
+  ws.dataset.sidebarMode=S.sidebar.mode;
+  ws.style.setProperty("--sidebar-width",S.sidebar.width+"px");
+  $("#sidenav").inert=!S.sidebar.visible;
+  toggle.setAttribute("aria-label",S.sidebar.visible?"Hide navigation sidebar":"Show navigation sidebar");
+  toggle.title=(S.sidebar.visible?"Hide":"Show")+" sidebar (Ctrl+B)";
+  pin.textContent=S.sidebar.mode==="fixed"?"📌 Fixed":"◇ Overlay";
+  pin.setAttribute("aria-pressed",String(S.sidebar.mode==="fixed"));
+  pin.setAttribute("aria-label",S.sidebar.mode==="fixed"?"Unpin sidebar and switch to overlay":"Pin sidebar and switch to fixed");
+  pin.title=pin.getAttribute("aria-label");
+  handle.setAttribute("aria-valuenow",String(S.sidebar.width));
+}
+function updateSidebarPreferences(changes,persist){
+  S.sidebar=Object.assign({},S.sidebar,changes);
+  if(changes.width!=null)S.sidebar.width=clampSidebarWidth(changes.width);
+  syncSidebarControls();
+  if(persist!==false){
+    try{localStorage.setItem(SIDEBAR_STORAGE_KEY,JSON.stringify(S.sidebar))}catch(e){}
+  }
+}
+function initSidebar(){
+  S.sidebar=loadSidebarPreferences();
+  syncSidebarControls();
+  const toggleSidebar=()=>updateSidebarPreferences({visible:!S.sidebar.visible});
+  $("#sidebar-toggle").onclick=toggleSidebar;
+  $("#sidebar-restore").onclick=toggleSidebar;
+  $("#sidebar-pin").onclick=()=>updateSidebarPreferences({mode:S.sidebar.mode==="fixed"?"overlay":"fixed"});
+  const handle=$("#sidebar-resize"),nav=$("#sidenav");
+  let pointerId=null;
+  handle.addEventListener("pointerdown",e=>{
+    if(e.button!==0&&e.pointerType==="mouse")return;
+    pointerId=e.pointerId;
+    handle.setPointerCapture(pointerId);
+    document.documentElement.classList.add("sidebar-resizing");
+    e.preventDefault();
+  });
+  handle.addEventListener("pointermove",e=>{
+    if(pointerId!==e.pointerId)return;
+    updateSidebarPreferences({width:Math.round(e.clientX-nav.getBoundingClientRect().left)},false);
+  });
+  const finishResize=e=>{
+    if(pointerId!==e.pointerId)return;
+    pointerId=null;
+    document.documentElement.classList.remove("sidebar-resizing");
+    try{localStorage.setItem(SIDEBAR_STORAGE_KEY,JSON.stringify(S.sidebar))}catch(err){}
+  };
+  handle.addEventListener("pointerup",finishResize);
+  handle.addEventListener("pointercancel",finishResize);
+  handle.addEventListener("keydown",e=>{
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+    e.preventDefault();
+    const step=e.shiftKey?1:12;
+    updateSidebarPreferences({width:S.sidebar.width+(e.key==="ArrowRight"?step:-step)});
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.ctrlKey&&!e.altKey&&!e.metaKey&&e.key.toLowerCase()==="b"){
+      e.preventDefault();
+      toggleSidebar();
+    }
+  });
+}
+
+/* ================= init ================= */
+async function init(){
+  initThemes();
+  initSidebar();
+  try{S.version=(await jget("/api/version")).data;$("#lver").textContent="v"+S.version.version+" · pipeline "+S.version.pipeline_version;
+    $("#lfoot").innerHTML="TerraLens AI v"+esc(S.version.version)+" · pipeline "+esc(S.version.pipeline_version)+" · "+esc(S.version.build)+" build · fully offline · no API keys · every figure measured from pixels."}catch(e){$("#lfoot").textContent="TerraLens AI — offline build."}
+  try{S.samples=(await jget("/api/samples")).samples||[]}catch(e){S.samples=[]}
+  try{S.providers=(await jget("/api/providers")).data.providers||[]}catch(e){}
+  try{S.sensors=(await jget("/api/sensors")).data.sensors||[]}catch(e){}
+  try{S.health=await jget("/api/health")}catch(e){}
+  $("#cta-analyze").onclick=()=>{enterWS("analyze")};
+  $("#cta-demo").onclick=async()=>{enterWS("overview");await runSample("delta_t1.png","delta_t2.png")};
+  $("#c-home").onclick=()=>{$("#ws").classList.add("hidden");$("#landing").style.display="flex"};
+  $$("#sidenav .nitem").forEach(n=>n.onclick=()=>showView(n.dataset.v));
+  $("#explainmode").onchange=e=>{S.explain=e.target.checked;toast(S.explain?"Explain mode on — queries return full pipeline traces":"Explain mode off")};
+  $("#send").onclick=ask;$("#q").onkeydown=e=>{if(e.key==="Enter")ask()};
+  renderSugg(false);
+}
+function enterWS(view){$("#landing").style.display="none";$("#ws").classList.remove("hidden");showView(view||"overview")}
+
+/* ================= views ================= */
+function showView(v){S.view=v;$$("#sidenav .nitem").forEach(n=>n.classList.toggle("on",n.dataset.v===v));
+  const C=$("#center");
+  if(v==="overview")return renderOverview(C);
+  if(v==="scenes")return renderScenes(C);
+  if(v==="analyze")return renderAnalyze(C);
+  if(v==="compare")return renderCompare(C);
+  if(v==="change")return renderChange(C);
+  if(v==="landcover")return renderLandcover(C);
+  if(v==="spectral")return renderSpectral(C);
+  if(v==="objects")return renderObjects(C);
+  if(v==="insights")return renderInsights(C);
+  if(v==="evidence")return renderEvidence(C);
+  if(v==="reports")return renderReports(C);
+  if(v==="history")return renderHistory(C);
+  if(v==="settings")return renderSettings(C);
+}
+function needSession(C,what){C.innerHTML=`<div class="card"><div class="cb"><div class="empty"><b style="color:var(--txt)">No analysis yet.</b><br/>${what||"Analyze a scene first — upload imagery or pick a sample."}<br/><br/><button class="btn sm" onclick="showView('analyze')">Go to Analyze</button> <button class="btn sm ghost" onclick="runSample('delta_t1.png','delta_t2.png')">Load bi-temporal demo</button></div></div></div>`;return !S.data}
+window.showView=showView;window.runSample=runSample;
+
+/* ---------- shared viewer ---------- */
+const LAYER_LABEL={original:"Original",landcover:"Land Cover",veg:"Vegetation Index",detections:"Detections",t2:"T2 Scene",change:"Change Map",uncertainty:"Uncertainty",answer:"Query Overlay"};
+function viewerHTML(){return `<div class="card vwrap"><div class="vtools" id="vtabs"></div>
+<div class="vtools" style="border-top:1px solid var(--line)">
+<button class="vbtn" data-m="pan">✥ Pan</button><button class="vbtn" data-m="inspect">⌖ Inspect</button>
+<button class="vbtn" data-m="measure">📏 Measure</button><button class="vbtn" data-m="box">▢ Box area</button>
+<button class="vbtn" data-m="marker">📍 Markers</button>
+<span style="flex:1"></span>
+<button class="vbtn" id="zin">＋</button><button class="vbtn" id="zout">－</button>
+<button class="vbtn" id="zreset">Reset</button><button class="vbtn" id="zfull">⛶</button>
+<label style="font-size:11px;color:var(--dim)">Overlay opacity <input type="range" id="opac" min="0" max="100" value="85" style="width:90px;vertical-align:middle"/></label>
+</div>
+<div class="vstage" id="stage"><img class="lyr" id="lbase" alt=""/><img class="lyr" id="lovl" alt=""/><svg id="svgov"></svg>
+<div class="vlegend" id="vleg"></div><div class="vhud" id="vhud"></div><div class="vhud2" id="vhud2"></div><div class="vcoords" id="vcoord">—</div></div></div>
+<div class="card" id="inspectcard"><div class="ch">Pixel Inspector</div><div class="cb" id="inspectbox"><div class="hint">Set mode to ⌖ Inspect and click the image. Values come from the live analysis session.</div></div></div>`}
+function mountViewer(){
+  const tabs=$("#vtabs");if(!tabs)return;tabs.innerHTML="";
+  const imgs=(S.data&&S.data.images)||{};
+  Object.keys(LAYER_LABEL).forEach(k=>{if(!imgs[k])return;const b=document.createElement("button");b.className="tab"+(S.tab===k?" on":"");b.textContent=LAYER_LABEL[k];b.onclick=()=>{S.tab=k;mountViewer()};tabs.appendChild(b)});
+  const base=$("#lbase"),ovl=$("#lovl");
+  base.src=imgs.original||"";ovl.src=(S.tab==="original")?"":(imgs[S.tab]||"");
+  ovl.style.opacity=($("#opac")?$("#opac").value:85)/100;
+  if($("#opac"))$("#opac").oninput=e=>{ovl.style.opacity=e.target.value/100};
+  $$(".vtools [data-m]").forEach(b=>{b.classList.toggle("on",b.dataset.m===S.mode);b.onclick=()=>{S.mode=b.dataset.m;S.measure=[];drawSvg();mountViewer()}});
+  const st=$("#stage");st.className="vstage "+S.mode;
+  $("#zin").onclick=()=>zoom(1.3);$("#zout").onclick=()=>zoom(1/1.3);$("#zreset").onclick=()=>{S.z=1;S.tx=0;S.ty=0;applyT();drawSvg()};
+  $("#zfull").onclick=()=>{const el=$("#stage");if(el.requestFullscreen)el.requestFullscreen()};
+  applyT();drawSvg();renderVLegend();wireStage(st);
+}
+function applyT(){["#lbase","#lovl"].forEach(s=>{const el=$(s);if(el)el.style.transform=`translate(${S.tx}px,${S.ty}px) scale(${S.z})`});drawSvg()}
+function zoom(f,cx,cy){const st=$("#stage"),r=st.getBoundingClientRect();cx=cx==null?r.width/2:cx;cy=cy==null?r.height/2:cy;
+  const z2=Math.min(10,Math.max(.6,S.z*f));S.tx=cx-(cx-S.tx)*z2/S.z;S.ty=cy-(cy-S.ty)*z2/S.z;S.z=z2;applyT()}
+function imgCoords(e){const img=$("#lovl").src?$("#lovl"):$("#lbase");const r=img.getBoundingClientRect();
+  const d=S.data.scene;const x=(e.clientX-r.left)/r.width*d.analysis_width,y=(e.clientY-r.top)/r.height*d.analysis_height;return{x,y}}
+function stageXY(x,y){const img=$("#lbase");const r0=$("#stage").getBoundingClientRect(),r=img.getBoundingClientRect();
+  const d=S.data.scene;return{x:(r.left-r0.left)+x/d.analysis_width*r.width,y:(r.top-r0.top)+y/d.analysis_height*r.height}}
+function wireStage(st){
+  if(st._wired)return;st._wired=true;
+  st.addEventListener("wheel",e=>{e.preventDefault();const r=st.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  let drag=null,moved=0;
+  st.addEventListener("pointerdown",e=>{if(!S.data)return;drag={x:e.clientX,y:e.clientY,tx:S.tx,ty:S.ty};moved=0;
+    if(S.mode==="box"){const p=imgCoords(e);S.box={x0:p.x,y0:p.y,x1:p.x,y1:p.y}}st.setPointerCapture(e.pointerId)});
+  st.addEventListener("pointermove",e=>{if(!S.data)return;
+    if(drag&&S.mode==="pan"){moved+=Math.abs(e.movementX)+Math.abs(e.movementY);S.tx=drag.tx+(e.clientX-drag.x);S.ty=drag.ty+(e.clientY-drag.y);applyT()}
+    if(drag&&S.mode==="box"&&S.box){const p=imgCoords(e);S.box.x1=p.x;S.box.y1=p.y;drawSvg()}
+    const p=imgCoords(e),d=S.data.scene;
+    $("#vcoord").textContent=(p.x>=0&&p.y>=0&&p.x<d.analysis_width&&p.y<d.analysis_height)?`x ${p.x.toFixed(0)} · y ${p.y.toFixed(0)} (image-space)`:"—"});
+  st.addEventListener("pointerup",async e=>{const wasDrag=moved>5;const b=S.box;drag=null;
+    if(S.mode==="box"&&b){finishBox(b);S.box=null;drawSvg();return}
+    if(wasDrag||!S.data)return;const p=imgCoords(e),d=S.data.scene;
+    if(p.x<0||p.y<0||p.x>=d.analysis_width||p.y>=d.analysis_height)return;
+    const xi=Math.round(p.x),yi=Math.round(p.y);
+    if(S.mode==="inspect")doInspect(xi,yi);
+    else if(S.mode==="measure"){S.measure.push([xi,yi]);if(S.measure.length===2)finishMeasure();drawSvg()}
+    else if(S.mode==="marker"){S.markers.push([xi,yi]);drawSvg();renderMarkers()}});
+}
+function drawSvg(){const svg=$("#svgov");if(!svg||!S.data)return;const d=S.data.scene;let h="";
+  S.measure.forEach(p=>{const s=stageXY(p[0],p[1]);h+=`<circle cx="${s.x}" cy="${s.y}" r="5" fill="none" stroke="#4da3ff" stroke-width="2"/>`});
+  if(S.measure.length===2){const a=stageXY(S.measure[0][0],S.measure[0][1]),b=stageXY(S.measure[1][0],S.measure[1][1]);
+    h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#4da3ff" stroke-width="2"/>`}
+  S.markers.forEach((p,i)=>{const s=stageXY(p[0],p[1]);h+=`<g><circle cx="${s.x}" cy="${s.y}" r="7" fill="#ffb02033" stroke="#ffb020" stroke-width="2"/><text x="${s.x+10}" y="${s.y-8}" fill="#ffb020" font-size="12">M${i+1}</text></g>`});
+  if(S.box){const a=stageXY(Math.min(S.box.x0,S.box.x1),Math.min(S.box.y0,S.box.y1)),b=stageXY(Math.max(S.box.x0,S.box.x1),Math.max(S.box.y0,S.box.y1));
+    h+=`<rect x="${a.x}" y="${a.y}" width="${b.x-a.x}" height="${b.y-a.y}" fill="#22d39a22" stroke="#22d39a" stroke-width="2"/>`}
+  svg.innerHTML=h}
+function pxArea(){const g=S.data.scene.gsd,sc=S.data.scene.analysis_width/S.data.scene.width;return (g/sc)**2}
+function finishMeasure(){const[a,b]=S.measure;const pa=pxArea();const dist=Math.hypot(b[0]-a[0],b[1]-a[1])*Math.sqrt(pa);
+  const t=dist>=1000?(dist/1000).toFixed(2)+" km":dist.toFixed(1)+" m";
+  $("#inspectbox").innerHTML=`<div class="kv"><dt>Measurement</dt><dd><b>${t}</b> between (${a}) and (${b})</dd><dt>Basis</dt><dd>image-space distance × GSD ${S.data.scene.gsd} m/px</dd></div>`;
+  $("#vhud2").innerHTML=`<span class="pill i">📏 ${t}</span>`;S.measure=[]}
+function finishBox(b){const w=Math.abs(b.x1-b.x0),h=Math.abs(b.y1-b.y0),pa=w*h*pxArea();
+  const t=pa>=1e6?(pa/1e6).toFixed(3)+" km²":pa>=1e4?(pa/1e4).toFixed(2)+" ha":pa.toFixed(0)+" m²";
+  $("#inspectbox").innerHTML=`<div class="kv"><dt>Box area</dt><dd><b>${t}</b> (${w.toFixed(0)}×${h.toFixed(0)} px)</dd><dt>Basis</dt><dd>pixel count × ${(pxArea()).toFixed(1)} m²/px (GSD ${S.data.scene.gsd} m)</dd></div>`}
+function renderMarkers(){if(!S.markers.length)return;$("#inspectbox").innerHTML=`<div class="kv"><dt>Markers</dt><dd>${S.markers.map((p,i)=>`M${i+1} (${p[0]}, ${p[1]})`).join(" · ")}</dd></div><div class="hint">Image-space coordinates. <a href="#" id="mkclear">Clear markers</a></div>`;const c=$("#mkclear");if(c)c.onclick=e=>{e.preventDefault();S.markers=[];drawSvg();$("#inspectbox").innerHTML=""}}
+async function doInspect(x,y){$("#inspectbox").innerHTML='<span class="spin"></span> reading pixel…';
+  try{const d=(await jget(`/api/inspect?session=${S.session}&x=${x}&y=${y}`)).data;
+    $("#inspectbox").innerHTML=`<div class="kv"><dt>Pixel</dt><dd><b>(${d.x}, ${d.y})</b> ${esc(d.coordinate_space)}</dd>
+<dt>RGB</dt><dd><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgb(${d.rgb})"></span> ${d.rgb.join(", ")}</dd>
+<dt>${esc(d.veg_index.name)}</dt><dd>${d.veg_index.value}</dd><dt>${esc(d.water_index.name)}</dt><dd>${d.water_index.value}</dd>
+<dt>Class</dt><dd><b>${esc(d.class_label)}</b> <span class="pill">inferred</span></dd>
+<dt>Uncertainty</dt><dd>${d.uncertainty==null?"unavailable":d.uncertainty}</dd>
+${d.change?`<dt>Change</dt><dd>${d.change.changed?"<b style='color:var(--red)'>changed</b>":"unchanged"} (mag ${d.change.magnitude})</dd>`:""}
+<dt>Pixel area</dt><dd>${d.pixel_area_m2} m²</dd></div>`}catch(e){$("#inspectbox").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+function renderVLegend(){const el=$("#vleg");if(!el||!S.data)return;
+  el.innerHTML=(S.data.legend||[]).slice(0,7).map(l=>`<div class="lr"><span class="sw" style="background:${esc(l.color)}"></span>${esc(l.label)} ${(l.fraction*100).toFixed(1)}%</div>`).join("");
+  const hud=$("#vhud");hud.innerHTML=S.data.georeferenced?`<span class="pill c">GEOREFERENCED</span>`:`<span class="pill w">IMAGE-SPACE ANALYSIS</span>`;
+  if(S.data.change)hud.innerHTML+=` <span class="pill r">Δ ${(S.data.change.changed_fraction*100).toFixed(1)}% · ${esc(S.data.change.severity||"")}</span>`}
+
+/* ---------- overview ---------- */
+async function renderOverview(C){
+  C.innerHTML=`<div class="grid4" id="ovtop"></div><div class="grid2"><div class="card"><div class="ch">Recent analyses</div><div class="cb" id="ovhist"></div></div>
+  <div class="card"><div class="ch">Available scenes</div><div class="cb" id="ovsc"></div></div></div>
+  <div class="card"><div class="ch">Processing status</div><div class="cb" id="ovst"></div></div>`;
+  try{S.health=await jget("/api/health")}catch(e){}
+  if(S.view!=="overview")return;
+  if(!$("#ovtop")||!$("#ovhist")||!$("#ovsc")||!$("#ovst"))return;
+  const h=S.health||{};
+  $("#ovtop").innerHTML=`
+  <div class="stat"><div class="v">${esc(S.version?("v"+S.version.version):"—")}</div><div class="l">product version</div></div>
+  <div class="stat"><div class="v">${h.sessions==null?"—":h.sessions}</div><div class="l">active sessions</div></div>
+  <div class="stat"><div class="v">${S.data?esc(S.data.scene.name):"—"}</div><div class="l">current scene</div></div>
+  <div class="stat"><div class="v">${S.data?S.data.ms+" ms":"—"}</div><div class="l">last analysis time</div></div>`;
+  try{S.history=(await jget("/api/history")).data.records||[]}catch(e){S.history=[]}
+  $("#ovhist").innerHTML=S.history.length?S.history.slice(0,5).map(r=>`<div style="padding:7px 0;border-bottom:1px dashed #182440;font-size:12.5px"><b>${esc(r.label||r.analysis_id)}</b><br/><span style="color:var(--dim)">${new Date(r.timestamp*1000).toLocaleString()} · ${r.duration_ms} ms · ${r.n_queries} queries · pipeline ${(r.versions||{}).pipeline||"—"}</span></div>`).join(""):`<div class="empty">No analyses yet — history is empty.</div>`;
+  $("#ovsc").innerHTML=S.samples.slice(0,4).map(s=>`<div style="padding:6px 0;font-size:12.5px"><a href="#" data-s="${esc(s.name)}">${esc(s.title)}</a> <span style="color:var(--dim)">${s.width||""}×${s.height||""}</span></div>`).join("")||`<div class="empty">No samples found.</div>`;
+  $$("#ovsc a").forEach(a=>a.onclick=e=>{e.preventDefault();runSample(a.dataset.s)});
+  const d=S.data;
+  $("#ovst").innerHTML=d?`<div class="kv"><dt>Session</dt><dd><code>${esc(S.session)}</code></dd><dt>Stages</dt><dd>${Object.entries(d.stages||{}).map(([k,v])=>`${k}: ${v} ms`).join(" · ")||"—"}</dd><dt>Evidence</dt><dd>${d.evidence_count||0} items seeded</dd><dt>Quality</dt><dd>${esc((d.quality||{}).label||"—")}</dd></div>`:`<div class="empty">Idle — no processing running. Analyze a scene to populate this dashboard.</div>`;
+}
+/* ---------- scenes ---------- */
+function renderScenes(C){
+  C.innerHTML=`<div class="card"><div class="ch">Scene Library — ${S.samples.length} bundled scenes</div><div class="cb">
+  <div class="btnrow" style="margin-bottom:12px"><button class="btn sm" onclick="showView('analyze')">⬆ Upload imagery</button><button class="btn sm ghost" onclick="runSample('delta_t1.png','delta_t2.png')">Load bi-temporal demo pair →</button></div>
+  <div class="sampgrid">${S.samples.map(s=>`<div class="samp" data-s="${esc(s.name)}"><img src="${esc(s.url)}" loading="lazy"/><div><b style="color:var(--txt)">${esc(s.title)}</b><br/>${s.width||"?"}×${s.height||"?"} px${s.size_bytes?" · "+(s.size_bytes/1e6).toFixed(1)+" MB":""}</div></div>`).join("")||'<div class="empty">No samples bundled.</div>'}</div></div></div>`;
+  $$(".samp").forEach(el=>el.onclick=()=>runSample(el.dataset.s));
+  C.insertAdjacentHTML("beforeend",`<div class="card"><div class="ch">Archive dataset — <span id="archive-count">…</span> images</div><div class="cb">
+  <div class="archive-tools"><select id="archive-split" aria-label="Filter archive by split">
+  <option value="">All splits</option><option value="train">Train</option><option value="valid">Validation</option><option value="test">Test</option></select>
+  <div style="display:flex;gap:8px;min-width:0"><input type="text" id="archive-query" placeholder="Search image ID"/><button class="vbtn" id="archive-search">Search</button></div></div>
+  <div class="hint" id="archive-status">Loading archive imagery…</div>
+  <div class="sampgrid" id="archive-grid"></div>
+  <div class="archive-paging"><button class="vbtn" id="archive-prev">← Previous</button><span id="archive-page"></span><button class="vbtn" id="archive-next">Next →</button></div>
+  </div></div>`);
+  $("#archive-split").value=S.archive.split;
+  $("#archive-query").value=S.archive.query;
+  $("#archive-split").onchange=e=>{S.archive.split=e.target.value;loadArchivePage(0)};
+  $("#archive-search").onclick=()=>{S.archive.query=$("#archive-query").value.trim();loadArchivePage(0)};
+  $("#archive-query").onkeydown=e=>{if(e.key==="Enter")$("#archive-search").click()};
+  $("#archive-prev").onclick=()=>loadArchivePage(Math.max(0,S.archive.offset-S.archive.limit));
+  $("#archive-next").onclick=()=>loadArchivePage(S.archive.offset+S.archive.limit);
+  renderArchivePage();
+  loadArchivePage(S.archive.offset);
+}
+async function loadArchivePage(offset){
+  const archive=S.archive;
+  archive.offset=offset;archive.loading=true;archive.error="";
+  renderArchivePage();
+  const params=new URLSearchParams({offset:String(offset),limit:String(archive.limit)});
+  if(archive.split)params.set("split",archive.split);
+  if(archive.query)params.set("q",archive.query);
+  try{
+    const result=await jget(`/api/archive/scenes?${params}`);
+    archive.items=result.scenes||[];archive.total=result.total||0;
+    archive.offset=result.offset;archive.limit=result.limit;
+  }catch(e){
+    archive.items=[];archive.total=0;
+    archive.error=e.message==="Not Found"
+      ?"Archive API is not loaded by the current server. Restart the Run TerraLens AI task."
+      :e.message;
+  }
+  archive.loading=false;
+  renderArchivePage();
+}
+function renderArchivePage(){
+  if(S.view!=="scenes")return;
+  const archive=S.archive,grid=$("#archive-grid"),count=$("#archive-count");
+  if(!grid||!count)return;
+  count.textContent=archive.loading?"…":archive.error?"unavailable":archive.total.toLocaleString();
+  $("#archive-status").textContent=archive.error
+    ?`Archive images could not be loaded: ${archive.error}`
+    :archive.loading?"Loading archive imagery…"
+    :archive.total?`Showing ${archive.offset+1}–${Math.min(archive.offset+archive.items.length,archive.total)} of ${archive.total} images. Select a card to analyze it.`
+    :"No archive images match this filter.";
+  grid.innerHTML=archive.error?`<div class="err">${esc(archive.error)}</div>`
+    :archive.loading?'<div class="hint"><span class="spin"></span> Loading images…</div>'
+    :archive.items.map((scene,i)=>`<div class="samp archive-samp" data-index="${i}" title="Analyze ${esc(scene.title)}">
+      <img src="${esc(scene.url)}" loading="lazy" alt="${esc(scene.title)}"/>
+      <div><b style="color:var(--txt)">${esc(scene.title)}</b><br/>${scene.width}×${scene.height} px · ${(scene.size_bytes/1e6).toFixed(1)} MB<br/>
+      <span class="pill">${esc(scene.split)}</span>${scene.has_mask?' <span class="pill c">mask</span>':""}</div></div>`).join("");
+  const pages=Math.max(1,Math.ceil(archive.total/archive.limit));
+  $("#archive-page").textContent=`Page ${Math.floor(archive.offset/archive.limit)+1} of ${pages}`;
+  $("#archive-prev").disabled=archive.loading||archive.offset===0;
+  $("#archive-next").disabled=archive.loading||archive.offset+archive.limit>=archive.total;
+  $$("#archive-grid .archive-samp").forEach(el=>el.onclick=()=>runArchiveScene(archive.items[Number(el.dataset.index)]));
+}
+async function runArchiveScene(scene){
+  enterWS("analyze");
+  $("#c-status").innerHTML='<span class="spin"></span> loading archive scene';
+  try{
+    const response=await fetch(scene.url);
+    if(!response.ok)throw new Error(`image request failed (${response.status})`);
+    const image=await response.blob(),form=new FormData();
+    form.append("image",image,`${scene.image_id}_sat.jpg`);
+    form.append("gsd",String(S.settings.gsd));form.append("k",String(S.settings.k));
+    form.append("adaptive_k",S.settings.adaptive?"true":"false");
+    if(S.settings.sensor)form.append("sensor",S.settings.sensor);
+    $("#c-status").innerHTML='<span class="spin"></span> analysing archive scene';
+    const result=await api("/api/analyze",{method:"POST",body:form});
+    onNewSession(result);
+  }catch(e){
+    $("#c-status").textContent="● error";
+    const error=$("#aerr");if(error)error.innerHTML=`<div class="err">${esc(e.message)}</div>`;
+  }
+}
+/* ---------- analyze ---------- */
+function renderAnalyze(C){
+  const sens=(S.sensors||[]).map(s=>`<option value="${esc(s.sensor)}" ${S.settings.sensor===s.sensor?"selected":""}>${esc(s.sensor)}${s.verified?" ✓ verified":" (planned)"}</option>`).join("");
+  C.innerHTML=`<div class="grid2"><div class="card"><div class="ch">Scene Input</div><div class="cb">
+  <div class="drop" id="d1"><b>Drop required scene (T1)</b><br/><span style="color:var(--dim)">PNG / JPG / TIFF · or click to browse</span></div><img id="t1" class="thumb hidden"/><input type="file" id="f1" accept="image/*,.tif,.tiff" hidden/>
+  <label class="f">Optional — second date (T2)</label><div class="drop" id="d2"><b>Drop scene (T2)</b><br/><span style="color:var(--dim)">Skip this for single-date analysis</span></div><img id="t2i" class="thumb hidden"/><input type="file" id="f2" accept="image/*,.tif,.tiff" hidden/>
+  <button class="vbtn hidden" id="remove-t2" type="button" style="margin-top:8px">Remove T2</button>
+  <div class="row2"><div><label class="f">GSD (m/px)</label><input type="number" id="gsd" value="${S.settings.gsd}" min="0.1" step="0.1"/></div>
+  <div><label class="f">Clusters (k)</label><input type="number" id="kk" value="${S.settings.k}" min="4" max="10"/></div></div>
+  <div class="row2"><div><label class="f">Adaptive k</label><select id="akad"><option value="">Fixed k</option><option value="1" ${S.settings.adaptive?"selected":""}>Adaptive (scene-driven)</option></select></div>
+  <div><label class="f">Sensor hint</label><select id="sens"><option value="">Auto (generic)</option>${sens}</select></div></div>
+  <div class="hint">GSD sets the ground scale of every area &amp; length figure. Sentinel-2 ≈ 10 m, LISS-IV ≈ 5.8 m, Cartosat-2 ≈ 0.65 m.</div>
+  <div class="btnrow" style="margin-top:12px"><button class="btn" id="run" style="flex:1" disabled>Analyze Scene</button></div><div id="aerr"></div>
+  </div></div><div id="anmeta"></div></div>`+viewerHTML();
+  wireDrop("#d1","#f1","#t1","file1","sample1");wireDrop("#d2","#f2","#t2i","file2","sample2");
+  $("#remove-t2").onclick=()=>{
+    S.file2=null;S.sample2=null;
+    $("#f2").value="";
+    $("#t2i").src="";
+    $("#t2i").classList.add("hidden");
+    $("#d2").classList.remove("hidden");
+    $("#remove-t2").classList.add("hidden");
+  };
+  $("#f2").addEventListener("change",()=>{
+    if($("#f2").files[0]){
+      $("#d2").classList.add("hidden");
+      $("#remove-t2").classList.remove("hidden");
+    }
+  });
+  $("#run").onclick=runUpload;renderAnalyzeMeta();mountViewer();
+}
+function wireDrop(d,i,t,fslot,sslot){const D=$(d),I=$(i),T=$(t);D.onclick=()=>I.click();
+  D.ondragover=e=>{e.preventDefault()};D.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])set(e.dataTransfer.files[0])};
+  I.onchange=()=>{if(I.files[0])set(I.files[0])};
+  function set(f){S[fslot]=f;S[sslot]=null;const r=new FileReader();r.onload=e=>{T.src=e.target.result;T.classList.remove("hidden")};r.readAsDataURL(f);$("#run").disabled=!S.file1&&!S.sample1;
+    if(fslot==="file2"){
+      D.classList.add("hidden");
+      $("#remove-t2").classList.remove("hidden");
+    }
+  }
+}
+function renderAnalyzeMeta(){const el=$("#anmeta");if(!el)return;const d=S.data;
+  if(!d){el.innerHTML=`<div class="card"><div class="ch">Ingestion Report</div><div class="cb"><div class="empty">Run an analysis to see the ingestion report, stage timings and composition.</div></div></div>`;return}
+  const g=d.ingestion||{};
+  el.innerHTML=`<div class="card"><div class="ch">Ingestion Report</div><div class="cb"><div class="kv">
+  <dt>Source</dt><dd>${esc(g.filename||d.scene.name)}</dd><dt>Format</dt><dd>${esc(g.format||"—")} · ${esc(g.bit_depth||"—")}</dd>
+  <dt>Dimensions</dt><dd>${g.width||d.scene.width}×${g.height||d.scene.height} px → analysis ${d.scene.analysis_width}×${d.scene.analysis_height}</dd>
+  <dt>Bands</dt><dd>${g.bands||3} (${esc((g.band_names||[]).join(", ")||"red, green, blue")}) · NIR: ${d.scene.has_nir?"present":"absent"}</dd>
+  <dt>CRS</dt><dd>${esc(g.crs||"Metadata unavailable")}</dd><dt>Geotransform</dt><dd>${esc(g.geotransform||"Metadata unavailable")}</dd>
+  <dt>Nodata</dt><dd>${esc(g.nodata||"Metadata unavailable")}</dd><dt>Resolution</dt><dd>${esc(g.resolution_note||"")}</dd>
+  <dt>Coverage</dt><dd>${esc(g.coverage_note||"")}</dd><dt>Sensor map</dt><dd>${esc(g.sensor_mapping||"generic_rgb")}${g.sensor_verified?" ✓":""}</dd>
+  <dt>Checksum</dt><dd><code>${esc((g.checksum_sha256||"").slice(0,16))}…</code></dd></div>
+  ${(d.warnings||[]).map(w=>`<div class="hint">⚠ ${esc(w)}</div>`).join("")}</div></div>
+  <div class="card" style="margin-top:12px"><div class="ch">Composition &amp; stages (${d.ms} ms)</div><div class="cb">
+  ${(d.legend||[]).map(l=>`<div style="font-size:12px;margin:5px 0"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${esc(l.color)}"></span> ${esc(l.label)} — <b>${(l.fraction*100).toFixed(1)}%</b> · ${l.area_km2.toFixed(2)} km²<div class="legendbar"><i style="width:${(l.fraction*100).toFixed(1)}%;background:${esc(l.color)}"></i></div></div>`).join("")}
+  <div class="hint">Stages: ${Object.entries(d.stages||{}).map(([k,v])=>`${k} ${v} ms`).join(" · ")} · k used: ${d.k_used}${d.adaptive_k?" (adaptive)":""} · quality: <b>${esc((d.quality||{}).label||"—")}</b></div></div></div>`}
+async function runUpload(){
+  if(!S.file1&&!S.sample1)return;
+  $("#aerr").innerHTML="";$("#c-status").innerHTML='<span class="spin"></span> analysing';$("#run").disabled=true;
+  S.settings.gsd=parseFloat($("#gsd").value)||10;S.settings.k=parseInt($("#kk").value)||7;S.settings.adaptive=$("#akad").value==="1";S.settings.sensor=$("#sens").value;
+  try{let d;
+    if(S.sample1){const fd=new FormData();fd.append("name",S.sample1);if(S.sample2)fd.append("name2",S.sample2);
+      fd.append("gsd",S.settings.gsd);fd.append("k",S.settings.k);fd.append("adaptive_k",S.settings.adaptive?"true":"false");if(S.settings.sensor)fd.append("sensor",S.settings.sensor);
+      d=await api("/api/analyze_sample",{method:"POST",body:fd})}
+    else{const fd=new FormData();fd.append("image",S.file1);if(S.file2)fd.append("image2",S.file2);
+      fd.append("gsd",S.settings.gsd);fd.append("k",S.settings.k);fd.append("adaptive_k",S.settings.adaptive?"true":"false");if(S.settings.sensor)fd.append("sensor",S.settings.sensor);
+      d=await api("/api/analyze",{method:"POST",body:fd})}
+    onNewSession(d);
+  }catch(e){$("#aerr").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("#c-status").textContent="● error"}
+  const rb=$("#run");if(rb)rb.disabled=false;
+}
+async function runSample(n1,n2){
+  toast("Analyzing "+n1+(n2?" + "+n2:"")+"…");$("#c-status").innerHTML='<span class="spin"></span> analysing';
+  try{const fd=new FormData();fd.append("name",n1);if(n2)fd.append("name2",n2);fd.append("gsd",S.settings.gsd);fd.append("k",S.settings.k);
+    fd.append("adaptive_k",S.settings.adaptive?"true":"false");
+    const d=await api("/api/analyze_sample",{method:"POST",body:fd});onNewSession(d)}catch(e){toast("Analysis failed: "+e.message);$("#c-status").textContent="● error"}
+}
+function onNewSession(d){
+  S.data=d;S.session=d.session;S.tab=d.images.landcover?"landcover":"original";S.indices=null;S.objects=null;S.evidence=[];S.queries=[];
+  S.z=1;S.tx=0;S.ty=0;S.measure=[];S.markers=[];S.reportHtml="";S.insights=null;
+  $("#c-sess").textContent="session "+d.session;$("#c-geo").textContent=d.georeferenced?"GEOREFERENCED":"IMAGE-SPACE";
+  $("#c-geo").className="chip "+(d.georeferenced?"geo":"warn");
+  $("#c-status").textContent="● analysed in "+d.ms+" ms";
+  $("#q").disabled=false;$("#send").disabled=false;$("#chat").innerHTML="";
+  const top=(d.legend||[]).slice(0,3).map(l=>`${l.label} ${(l.fraction*100).toFixed(1)}%`).join(", ");
+  addAI(`**Scene ingested and analysed in ${d.ms} ms.**\n\nFootprint **${d.scene.area_km2.toFixed(2)} km²** at ${d.scene.gsd} m GSD. Dominant cover: ${top}.\n\nDetected: ${d.counts.water_regions} water bodies, ${d.counts.vessels} probable vessels, ${d.counts.linear} linear structures, ${d.counts.bright_targets} bright targets.${d.change?`\n\n**Bi-temporal pair loaded** — ${(d.change.changed_fraction*100).toFixed(1)}% changed (severity ${d.change.severity}). Ask what changed.`:""}\n\nAsk a question below, or tap a suggestion.`,null,{intent:"auto-brief",confidence:null});
+  renderSugg(!!d.change);showView(S.view==="overview"?"overview":S.view);refreshEvidence();
+  if(S.view==="landing")showView("analyze");
+}
+async function refreshEvidence(){if(!S.session)return;try{const r=(await jget(`/api/evidence?session=${S.session}`)).data;S.evidence=r.evidence||[];S.queries=r.queries||[]}catch(e){}}
+/* ---------- compare ---------- */
+function renderCompare(C){
+  if(needSession(C))return;const d=S.data;
+  if(!d.images.t2){C.innerHTML=`<div class="card"><div class="cb"><div class="empty"><b style="color:var(--txt)">Single-date session.</b><br/>Load a second date (T2) to enable before/after comparison.<br/><br/><button class="btn sm" onclick="showView('analyze')">Go to Analyze</button></div></div></div>`;return}
+  C.innerHTML=`<div class="card"><div class="ch">Before / After — drag the slider</div><div class="cb">
+  <div class="cmp"><img src="${d.images.original}"/><img class="top" id="cmpTop" src="${d.images.t2}"/>
+  <span class="dl" style="left:10px">T1</span><span class="dl" style="right:10px">T2</span></div>
+  <input type="range" id="cmpr" min="0" max="100" value="50" style="width:100%;margin-top:10px"/></div></div>
+  <div class="card"><div class="ch">Side-by-side class areas</div><div class="cb" id="cmpstat"></div></div>`;
+  $("#cmpr").oninput=e=>{$("#cmpTop").style.clipPath=`inset(0 ${100-e.target.value}% 0 0)`};
+  const cmpImg=$("#cmpTop");
+  const fitCompare=()=>{
+    if(!cmpImg.naturalWidth||!cmpImg.naturalHeight)return;
+    const container=$(".cmp");
+    const ratio=cmpImg.naturalHeight/cmpImg.naturalWidth;
+    const fitted=Math.round(container.clientWidth*ratio);
+    container.style.height=Math.min(520,Math.max(280,fitted))+"px";
+  };
+  cmpImg.onload=fitCompare;
+  if(cmpImg.complete)fitCompare();
+  const rows=d.change.class_comparison?Object.values(d.change.class_comparison):[];
+  if(rows.length){
+    $("#cmpstat").innerHTML=`<p style="margin:0 0 10px"><b>Side-by-side class comparison (T1 → T2)</b>, using the same classifier on both dates:</p>
+    <table class="t"><tr><th>Class</th><th>T1 area</th><th>T2 area</th><th>Delta</th></tr>
+    ${rows.map(r=>{const delta=r.delta_km2;const sign=delta>0.00005?"▲":delta<-0.00005?"▼":"—";const color=delta>0.00005?"var(--grn)":delta<-0.00005?"var(--red)":"";
+      return `<tr><td><b>${esc(r.label)}</b></td><td>${r.t1_area_km2.toFixed(2)} km² (${(r.t1_fraction*100).toFixed(2)}%)</td><td>${r.t2_area_km2.toFixed(2)} km² (${(r.t2_fraction*100).toFixed(2)}%)</td><td style="color:${color}">${sign} ${delta>=0?"+":""}${delta.toFixed(2)} km²</td></tr>`}).join("")}</table>
+    <div class="hint">Class areas are measured from the two date analyses; Δ is T2 − T1.</div>`;
+  }else{
+    $("#cmpstat").innerHTML=`<div class="hint">No per-class comparison is available for this pair. The change severity and hotspots above still come from measured change-vector analysis.</div>`;
+  }
+}
+/* ---------- change ---------- */
+function renderChange(C){
+  if(needSession(C))return;const d=S.data;
+  if(!d.change){C.innerHTML=`<div class="card"><div class="cb"><div class="empty"><b style="color:var(--txt)">No change data.</b><br/>This session has a single date. Load a T2 scene to run bi-temporal change detection.</div></div></div>`;return}
+  const ch=d.change;
+  C.innerHTML=viewerHTML()+`<div class="card"><div class="ch">Change Summary</div><div class="cb">
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="sev ${esc(ch.severity||"MEDIUM")}">${esc(ch.severity||"—")}</span>
+  <span style="font-size:15px"><b>${(ch.changed_fraction*100).toFixed(2)}%</b> of scene changed</span></div>
+  <div class="hint">Registration: ${esc(ch.registration)} · Histogram-matched: ${ch.quality&&ch.quality.histogram_matched?"yes":"no"}</div>
+  <div class="grid2" style="margin-top:12px"><div><h4 style="margin:0 0 6px;font-size:12px">DOMINANT TRANSITIONS</h4>
+  <table class="t"><tr><th>From → To</th><th style="text-align:right">Area</th></tr>${(ch.transitions||[]).slice(0,8).map(t=>`<tr><td>${esc(t.from_label)} → ${esc(t.to_label)}</td><td style="text-align:right">${t.area_km2} km²</td></tr>`).join("")||"<tr><td colspan=2>None above threshold.</td></tr>"}</table></div>
+  <div><h4 style="margin:0 0 6px;font-size:12px">HOTSPOTS</h4>
+  <table class="t"><tr><th>#</th><th>BBox</th><th style="text-align:right">Area</th><th>Sev</th></tr>${(ch.hotspots||[]).map((h,i)=>`<tr><td>H${i+1}</td><td><code>${h.bbox.join(",")}</code></td><td style="text-align:right">${h.area_km2} km²</td><td>${esc(h.severity)}</td></tr>`).join("")||"<tr><td colspan=4>None.</td></tr>"}</table></div></div>
+  <h4 style="font-size:12px;margin:12px 0 6px">PER-CLASS DELTAS (T2 − T1, km²)</h4>
+  <table class="t"><tr>${Object.keys(ch.deltas||{}).map(k=>`<th>${esc(k)}</th>`).join("")}</tr><tr>${Object.values(ch.deltas||{}).map(v=>`<td>${v}</td>`).join("")}</tr></table></div></div>`;
+  S.tab="change";mountViewer();
+}
+/* ---------- land cover ---------- */
+function renderLandcover(C){
+  if(needSession(C))return;const d=S.data,q=d.quality||{};
+  C.innerHTML=viewerHTML()+`<div class="card"><div class="ch">Land-Cover Intelligence <span class="pill ${q.label==="HIGH"?"c":q.label==="MODERATE"?"i":"w"}" style="margin-left:auto">${esc(q.label||"—")}</span></div><div class="cb">
+  ${(d.legend||[]).map(l=>`<div style="font-size:12.5px;margin:6px 0"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${esc(l.color)}"></span> ${esc(l.label)} — <b>${(l.fraction*100).toFixed(1)}%</b> · ${l.area_km2.toFixed(3)} km²<div class="legendbar"><i style="width:${(l.fraction*100).toFixed(1)}%;background:${esc(l.color)}"></i></div></div>`).join("")}
+  <div class="hint">Classes are <b>algorithmically inferred</b> (k-means + physics rules), not ground-truth validated. Quality rules: ${(q.rules||[]).join("; ")||"none fired"}. Mean confidence ${(q.mean_confidence==null?"—":q.mean_confidence)}.</div>
+  <h4 style="font-size:12px;margin:14px 0 6px">CLUSTER SIGNATURES</h4>
+  <table class="t"><tr><th>#</th><th>Assigned</th><th style="text-align:right">Fraction</th><th style="text-align:right">Conf</th><th>Top scores</th></tr>
+  ${(d.clusters||[]).map(c=>`<tr><td>${c.cluster}</td><td>${esc(c.assigned_label)}</td><td style="text-align:right">${(c.fraction*100).toFixed(1)}%</td><td style="text-align:right">${c.confidence}</td><td><code>${esc(Object.entries(c.scores||{}).map(([k,v])=>k+":"+v).join(" "))}</code></td></tr>`).join("")}</table></div></div>`;
+  mountViewer();
+}
+/* ---------- spectral ---------- */
+async function renderSpectral(C){
+  if(needSession(C))return;
+  C.innerHTML=`<div class="card"><div class="ch">Spectral Indices</div><div class="cb" id="specbox"><span class="spin"></span> loading…</div></div>`;
+  try{if(!S.indices)S.indices=(await jget(`/api/indices?session=${S.session}`)).data.indices}catch(e){$("#specbox").innerHTML=`<div class="err">${esc(e.message)}</div>`;return}
+  const idx=S.indices||[];
+  $("#specbox").innerHTML=`<label class="f" style="margin-top:0">Index</label><select id="idxsel">${idx.map((v,i)=>`<option value="${i}">${esc(v.name)}${v.available?"":" — unavailable"}</option>`).join("")}</select><div id="idxdet" style="margin-top:12px"></div>`;
+  const show=i=>{const v=idx[i];const s=v.stats||{};
+    $("#idxdet").innerHTML=`<div class="kv"><dt>Formula</dt><dd><code>${esc(v.formula)}</code></dd><dt>Required bands</dt><dd>${v.required_bands.join(", ")}</dd>
+<dt>Status</dt><dd>${v.available?'<span class="pill c">MEASURED</span>':'<span class="pill">UNAVAILABLE</span> '+esc(v.reason)}</dd>
+<dt>Description</dt><dd>${esc(v.description)}</dd></div>
+${v.available?`<table class="t" style="margin-top:10px"><tr><th>min</th><th>max</th><th>mean</th><th>median</th><th>std</th><th>p5–p95</th></tr><tr><td>${s.min}</td><td>${s.max}</td><td>${s.mean}</td><td>${s.median}</td><td>${s.std}</td><td>${s.p5} – ${s.p95}</td></tr></table><canvas class="hist" id="hist" width="640" height="150"></canvas>`:""}`;
+    if(v.available&&v.histogram&&v.histogram.counts.length)drawHist($("#hist"),v.histogram)};
+  $("#idxsel").onchange=e=>show(parseInt(e.target.value));show(0);
+}
+function drawHist(cv,h){const ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+  const mx=Math.max(...h.counts,1),bw=cv.width/h.counts.length;
+  const cs=getComputedStyle(document.documentElement);ctx.fillStyle=cs.getPropertyValue("--acc").trim()||"#4da3ff";h.counts.forEach((c,i)=>{const bh=c/mx*(cv.height-24);ctx.fillRect(i*bw+1,cv.height-16-bh,Math.max(1,bw-2),bh)});
+  ctx.fillStyle=cs.getPropertyValue("--dim").trim()||"#8ea0bd";ctx.font="10px sans-serif";ctx.fillText(h.edges[0],4,cv.height-3);ctx.fillText(h.edges[h.edges.length-1],cv.width-44,cv.height-3)}
+/* ---------- objects ---------- */
+async function renderObjects(C){
+  if(needSession(C))return;
+  C.innerHTML=viewerHTML()+`<div class="card"><div class="ch">Object Intelligence</div><div class="cb" id="objbox"><span class="spin"></span> loading…</div></div>`;mountViewer();
+  try{if(!S.objects)S.objects=(await jget(`/api/objects?session=${S.session}`)).data}catch(e){$("#objbox").innerHTML=`<div class="err">${esc(e.message)}</div>`;return}
+  const F=S.objects.families||{};
+  $("#objbox").innerHTML=`<div class="hint" style="margin:0 0 10px">${esc(S.objects.confidence_note||"")} Scores are heuristic, not calibrated probabilities.</div>
+  <label class="f" style="margin-top:0">Family</label><select id="famsel">${Object.keys(F).map(k=>`<option value="${k}">${k} (${(F[k].detections||[]).length})</option>`).join("")}</select><div id="famdet" style="margin-top:10px"></div>`;
+  const show=k=>{const f=F[k]||{},rows=(f.detections||[]).slice(0,60);
+    $("#famdet").innerHTML=`${f.stats?`<div class="hint">n=${f.stats.n}${f.stats.length_m?` · length ${f.stats.length_m.min}–${f.stats.length_m.max} m (median ${f.stats.length_m.median})`:""}${f.stats.area_m2?` · area median ${f.stats.area_m2.median} m²`:""}</div>`:""}
+    <table class="t"><tr><th>ID</th><th>BBox</th><th>Centroid</th><th style="text-align:right">Area</th><th style="text-align:right">Score</th><th>Method</th></tr>
+    ${rows.map(r=>`<tr><td><code>${esc(r.id)}</code></td><td><code>${r.bbox.join(",")}</code></td><td>${r.centroid.join(", ")}</td><td style="text-align:right">${r.area_m2} m²</td><td style="text-align:right">${r.confidence}</td><td style="font-size:10.5px">${esc(r.source_method)}</td></tr>`).join("")||"<tr><td colspan=6>None detected.</td></tr>"}</table>
+    ${((f.detections||[]).length>60)?`<div class="hint">Showing 60 of ${(f.detections||[]).length}.</div>`:""}`};
+  $("#famsel").onchange=e=>show(e.target.value);show(Object.keys(F)[0]);
+}
+/* ---------- evidence ---------- */
+async function renderEvidence(C){
+  if(needSession(C))return;await refreshEvidence();
+  C.innerHTML=`<div class="card"><div class="ch">Evidence Graph — ${S.evidence.length} items</div><div class="cb">
+  <table class="t"><tr><th>ID</th><th>Type</th><th>Item</th><th>Value</th><th>Method</th></tr>
+  ${S.evidence.map(e=>{let v=e.value;if(typeof v==="object")v=JSON.stringify(v).slice(0,160);
+  return `<tr><td><code>${esc(e.evidence_id)}</code></td><td><span class="pill ${e.type==="limitation"?"w":"i"}">${esc(e.type)}</span></td><td>${esc(e.note||e.source)}</td><td><code>${esc(v)}</code>${e.unit?" "+esc(e.unit):""}${e.confidence!=null?` (${(e.confidence*100).toFixed(0)}%)`:""}</td><td style="font-size:10.5px">${esc(e.method)}</td></tr>`}).join("")||"<tr><td colspan=5>None.</td></tr>"}</table>
+  <h4 style="font-size:12px;margin:14px 0 6px">QUERY LOG</h4>
+  <table class="t"><tr><th>Query</th><th>Intent</th><th style="text-align:right">Conf</th><th style="text-align:right">Latency</th></tr>
+  ${S.queries.map(q=>`<tr><td>${esc(q.query)}</td><td><code>${esc(q.intent)}</code></td><td style="text-align:right">${q.confidence==null?"—":q.confidence}</td><td style="text-align:right">${q.ms} ms</td></tr>`).join("")||"<tr><td colspan=4>No queries yet.</td></tr>"}</table></div></div>`;
+}
+/* ---------- insights ---------- */
+async function renderInsights(C){
+  if(needSession(C))return;
+  C.innerHTML=`<div class="card"><div class="ch">Environmental insights</div><div class="cb"><span class="spin"></span> analysing…</div></div>`;
+  try{if(!S.insights)S.insights=(await jget(`/api/insights?session=${S.session}`)).data}catch(e){C.innerHTML=`<div class="card"><div class="cb"><div class="err">${esc(e.message)}</div></div></div>`;return}
+  const d=S.insights,v=d.vegetation||{},c=d.change||{},im=d.images||{};
+  const ZC={healthy:"#22c55e",moderate:"#facc15",stressed:"#ef4444"};
+  let h=`<div class="card"><div class="ch">Vegetation health <span class="pill i" style="margin-left:auto">INFERRED</span></div><div class="cb">`;
+  if(v.available){
+    h+=`<div class="grid4"><div class="stat"><div class="v">${v.vegetation_km2.toFixed(2)} km²</div><div class="l">vegetated area</div></div>
+    <div class="stat"><div class="v">${(v.vegetation_fraction*100).toFixed(1)}%</div><div class="l">of scene</div></div>
+    ${v.zones.map(z=>`<div class="stat"><div class="v" style="color:${ZC[z.zone]}">${(z.share_of_vegetation*100).toFixed(0)}%</div><div class="l">${esc(z.zone)} · ${z.area_km2.toFixed(2)} km²</div></div>`).join("")}</div>
+    <div class="zbar">${v.zones.map(z=>`<i style="width:${(z.share_of_vegetation*100).toFixed(1)}%;background:${ZC[z.zone]}" title="${esc(z.zone)}"></i>`).join("")}</div>
+    ${im.vegetation?`<img class="ovimg" src="${im.vegetation}" alt="Vegetation health overlay"/>`:""}
+    <h4 style="font-size:12px;margin:14px 0 6px">WATCH CELLS (${esc(v.grid)} grid — highest stressed share)</h4>
+    <table class="t"><tr><th>Cell</th><th>BBox (px)</th><th style="text-align:right">Vegetation</th><th style="text-align:right">Mean ${esc(v.index)}</th><th style="text-align:right">Stressed</th></tr>
+    ${v.watch_cells.map(w=>`<tr><td><b>${esc(w.cell)}</b></td><td><code>${w.bbox.join(",")}</code></td><td style="text-align:right">${w.vegetation_km2} km²</td><td style="text-align:right">${w.mean_index}</td><td style="text-align:right">${(w.stressed_fraction*100).toFixed(0)}%</td></tr>`).join("")}</table>
+    <div class="hint"><b>Basis:</b> ${esc(v.basis)}<br/>${esc(v.note)}</div>`}
+  else h+=`<div class="empty">${esc(v.reason||"Unavailable.")}</div>`;
+  h+=`</div></div><div class="card" style="margin-top:12px"><div class="ch">Change events (deforestation · flooding · construction) <span class="pill i" style="margin-left:auto">INFERRED</span></div><div class="cb">`;
+  if(c.available){
+    h+=`<p style="margin:0 0 8px">${esc(c.summary)}</p>`+
+    (c.events.map(e=>`<div class="evcard"><b>${esc(e.title)}</b> <span class="lvl ${esc(e.level)}">${esc(e.level)}</span><br/>${esc(e.message)}
+      ${e.hotspots.length?`<div class="hint">Largest regions: ${e.hotspots.map(x=>`<code>${x.bbox.join(",")}</code> ${x.area_km2} km²`).join(" · ")}</div>`:""}</div>`).join("")||`<div class="empty">No change events above reporting thresholds.</div>`)+
+    (im.events?`<img class="ovimg" src="${im.events}" alt="Change event overlay" style="margin-top:8px"/>`:"")+
+    `<div class="hint">${esc(c.note)}</div>`}
+  else h+=`<div class="empty">${esc(c.reason||"Unavailable.")}<br/><br/><button class="btn sm" onclick="showView('analyze')">Load a second date</button></div>`;
+  h+=`</div></div><div class="card" style="margin-top:12px"><div class="ch">Export GeoJSON</div><div class="cb"><div class="btnrow">
+  ${["hotspots","events","objects","all"].map(l=>`<a class="btn sm ghost" style="text-decoration:none" download href="/api/export/geojson?session=${encodeURIComponent(S.session)}&layer=${l}">⬇ ${l}</a>`).join("")}</div>
+  <div class="hint">Coordinates are <b>image-space pixels</b> (not geographic) unless the source was georeferenced; the file says so in its header.</div></div></div>`;
+  C.innerHTML=h;
+}
+/* ---------- reports ---------- */
+const RP={theme:"executive",level:"detailed",paper:"a4",cover:false,author:"",org:"",title:"",secs:null,themes:[],levels:[],keys:[],t:null};
+const SEC_LABEL={summary:"Executive summary",understanding:"Understanding the image",methodology:"Methodology explained",landcover:"Land-cover analysis",objects:"Object detection",change:"Change detection",insights:"Vegetation health & environmental insights",visuals:"Visual evidence",findings:"Important findings",recommendations:"Recommended next steps",reliability:"Confidence & reliability",glossary:"Technical terms explained",queries:"Queries",evidence:"Evidence trail",limitations:"Limitations & warnings",repro:"Reproducibility"};
+function repURL(dl){const p=new URLSearchParams({session:S.session,theme:RP.theme,level:RP.level,paper:RP.paper,cover:RP.cover?"true":"false"});
+  if(RP.author)p.set("author",RP.author);if(RP.org)p.set("org",RP.org);if(RP.title)p.set("title",RP.title);
+  if(RP.secs&&RP.secs.length<RP.keys.length)p.set("sections",RP.secs.join(","));if(dl)p.set("download","true");return "/api/report?"+p.toString()}
+function repPreview(now){clearTimeout(RP.t);const go=()=>{const f=$("#repif");if(f)f.src=repURL(false);const t=RP.themes.find(x=>x.id===RP.theme);const n=$("#rname");if(n&&t)n.textContent=t.name};
+  if(now)go();else RP.t=setTimeout(go,350)}
+async function renderReports(C){
+  if(needSession(C))return;
+  if(!RP.themes.length){try{const r=(await jget("/api/report/themes")).data;RP.themes=r.themes;RP.keys=r.sections;RP.levels=r.report_levels||[]}catch(e){C.innerHTML=`<div class="card"><div class="cb"><div class="err">${esc(e.message)}</div></div></div>`;return}}
+  if(!RP.secs)RP.secs=(RP.levels.find(x=>x.id===RP.level)||{}).sections||RP.keys.slice();
+  C.innerHTML=`<div class="rgrid"><div class="card"><div class="ch">Report style</div><div class="cb">
+  <div class="tthumb" id="rthemes">${RP.themes.map(t=>`<button class="tcard${RP.theme===t.id?" on":""}" data-t="${esc(t.id)}"><div class="sw">${t.swatches.map(c=>`<i style="background:${esc(c)}"></i>`).join("")}</div><b>${esc(t.name)}</b><span>${esc(t.best_for)}</span></button>`).join("")}</div>
+  <label class="f">Audience level</label><select id="rlevel">${RP.levels.map(x=>`<option value="${esc(x.id)}" ${RP.level===x.id?"selected":""}>${esc(x.name)} — ${esc(x.description)}</option>`).join("")}</select>
+  <label class="f">Report title</label><input type="text" id="rtitle" maxlength="160" placeholder="Default: Scene analysis — scene name" value="${esc(RP.title)}"/>
+  <div class="row2"><div><label class="f">Prepared by</label><input type="text" id="rauth" maxlength="120" value="${esc(RP.author)}"/></div><div><label class="f">Organisation</label><input type="text" id="rorg" maxlength="120" value="${esc(RP.org)}"/></div></div>
+  <div class="row2"><div><label class="f">Paper size</label><select id="rpaper"><option value="a4" ${RP.paper==="a4"?"selected":""}>A4</option><option value="letter" ${RP.paper==="letter"?"selected":""}>US Letter</option></select></div>
+  <div><label class="f">Cover page</label><select id="rcover"><option value="0" ${RP.cover?"":"selected"}>No</option><option value="1" ${RP.cover?"selected":""}>Yes</option></select></div></div>
+  <label class="f">Sections</label>${RP.keys.map(k=>`<label class="chk"><input type="checkbox" data-k="${k}" ${RP.secs.includes(k)?"checked":""}/>${esc(SEC_LABEL[k]||k)}</label>`).join("")}
+  <div class="btnrow" style="margin-top:14px"><button class="btn sm" id="rdl">⬇ Download HTML</button><button class="btn sm ghost" id="rprint">🖨 Print / Save as PDF</button><button class="btn sm ghost" id="rtab">Open in new tab</button></div>
+  <div class="hint">Print opens your browser’s print dialog — pick “Save as PDF” as the printer for a PDF. <b>Ink Saver</b> suits paper; <b>Academic Paper</b> + cover page suits a project submission.</div></div></div>
+  <div class="card"><div class="ch">Live preview <span class="pill" style="margin-left:auto" id="rname"></span></div><div class="cb" style="padding:0"><iframe id="repif" title="Report preview" style="width:100%;height:min(78dvh,780px);border:0;border-radius:0 0 11px 11px;background:#fff"></iframe></div></div></div>`;
+  $$("#rthemes .tcard").forEach(b=>b.onclick=()=>{RP.theme=b.dataset.t;$$("#rthemes .tcard").forEach(x=>x.classList.toggle("on",x===b));repPreview(true)});
+  const bind=(sel,key,fn)=>{$(sel).oninput=$(sel).onchange=e=>{RP[key]=fn?fn(e.target.value):e.target.value;repPreview()}};
+  bind("#rtitle","title");bind("#rauth","author");bind("#rorg","org");bind("#rpaper","paper");bind("#rcover","cover",v=>v==="1");
+  $("#rlevel").onchange=e=>{
+    RP.level=e.target.value;
+    RP.secs=(RP.levels.find(x=>x.id===RP.level)||{}).sections||RP.keys.slice();
+    $$("input[data-k]").forEach(cb=>{cb.checked=RP.secs.includes(cb.dataset.k)});
+    repPreview(true);
+  };
+  $$("input[data-k]").forEach(cb=>cb.onchange=()=>{RP.secs=$$("input[data-k]").filter(x=>x.checked).map(x=>x.dataset.k);
+    if(!RP.secs.length){RP.secs=["summary"];cb.checked=cb.dataset.k==="summary";toast("At least one section is needed")}repPreview()});
+  $("#rdl").onclick=()=>{const a=document.createElement("a");a.href=repURL(true);a.download="terralens-report-"+RP.theme+".html";document.body.appendChild(a);a.click();a.remove()};
+  $("#rprint").onclick=()=>{const f=$("#repif");try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(repURL(false),"_blank")}};
+  $("#rtab").onclick=()=>window.open(repURL(false),"_blank");
+  repPreview(true);
+}
+/* ---------- history ---------- */
+async function renderHistory(C){
+  C.innerHTML=`<div class="card"><div class="ch">Analysis History</div><div class="cb" id="histbox"><span class="spin"></span> loading…</div></div>`;
+  try{S.history=(await jget("/api/history")).data.records||[]}catch(e){$("#histbox").innerHTML=`<div class="err">${esc(e.message)}</div>`;return}
+  if(!S.history.length){$("#histbox").innerHTML=`<div class="empty">No saved analyses yet. Every analysis is recorded here automatically.</div>`;return}
+  $("#histbox").innerHTML=`<table class="t"><tr><th>Label</th><th>Time</th><th style="text-align:right">Duration</th><th style="text-align:right">Q/E</th><th>Pipeline</th><th>Actions</th></tr>
+  ${S.history.map(r=>`<tr><td><b>${esc(r.label||r.analysis_id)}</b><br/><code>${esc(r.analysis_id)}</code></td><td style="font-size:11px">${new Date(r.timestamp*1000).toLocaleString()}</td><td style="text-align:right">${r.duration_ms} ms</td><td style="text-align:right">${r.n_queries}/${r.n_evidence}</td><td><code>${esc((r.versions||{}).pipeline||"—")}</code></td>
+  <td style="white-space:nowrap"><button class="vbtn" data-a="open" data-id="${esc(r.analysis_id)}">Open</button> <button class="vbtn" data-a="dup" data-id="${esc(r.analysis_id)}">Duplicate</button> <button class="vbtn" data-a="exp" data-id="${esc(r.analysis_id)}">Export</button> <button class="vbtn" data-a="rep" data-id="${esc(r.analysis_id)}">Reproduce</button> <button class="vbtn" data-a="del" data-id="${esc(r.analysis_id)}">Delete</button></td></tr>`).join("")}</table>
+  <div class="hint">Records store parameters, checksums, results and evidence — not pixels. “Reproduce” re-runs the deterministic pipeline from stored inputs.</div>`;
+  $$("#histbox [data-a]").forEach(b=>b.onclick=()=>histAction(b.dataset.a,b.dataset.id));
+}
+async function histAction(a,id){
+  if(a==="del"){if(!confirm("Delete this record?"))return;await api(`/api/history/${id}`,{method:"DELETE"});toast("Deleted");return renderHistory($("#center"))}
+  if(a==="dup"){await api(`/api/history/${id}/duplicate`,{method:"POST"});toast("Duplicated");return renderHistory($("#center"))}
+  if(a==="exp"){const r=(await jget(`/api/history/${id}`)).data.record;const b=new Blob([JSON.stringify(r,null,1)],{type:"application/json"});const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=id+".json";l.click();return}
+  if(a==="open"){const r=(await jget(`/api/history/${id}`)).data.record;
+    modal(`<div class="card"><div class="ch">Record ${esc(id)}</div><div class="cb"><div class="kv"><dt>Label</dt><dd>${esc(r.label||"")}</dd><dt>Time</dt><dd>${new Date(r.timestamp*1000).toLocaleString()}</dd><dt>Params</dt><dd><code>${esc(JSON.stringify(r.params||{}))}</code></dd><dt>Results</dt><dd><code>${esc(JSON.stringify(r.results||{}).slice(0,400))}</code></dd><dt>Evidence</dt><dd>${(r.evidence||[]).length} items · Queries: ${(r.queries||[]).length}</dd></div><div class="btnrow" style="margin-top:12px"><button class="btn sm" onclick="document.querySelector('#modal').classList.remove('on')">Close</button></div><div class="hint">Full record available via Export. Pixel sessions expire; use Reproduce to rebuild.</div></div></div>`);return}
+  if(a==="rep"){toast("Reproducing "+id+"…");try{const d=await api(`/api/history/${id}/reproduce`,{method:"POST"});onNewSession(d);toast("Reproduced from "+id)}catch(e){toast("Reproduce failed: "+e.message)}}
+}
+/* ---------- settings ---------- */
+async function renderSettings(C){
+  const v=S.version||{};
+  C.innerHTML=`${appearanceHTML()}<div class="grid2" style="margin-top:12px"><div class="card"><div class="ch">Analysis Defaults</div><div class="cb">
+  <div class="row2"><div><label class="f">GSD (m/px)</label><input type="number" id="sg" value="${S.settings.gsd}"/></div>
+  <div><label class="f">Clusters (k)</label><input type="number" id="sk" value="${S.settings.k}" min="4" max="10"/></div></div>
+  <div class="row2"><div><label class="f">Adaptive k</label><select id="sa"><option value="">Fixed</option><option value="1" ${S.settings.adaptive?"selected":""}>Adaptive</option></select></div>
+  <div><label class="f">Sensor hint</label><select id="ss"><option value="">Auto</option>${(S.sensors||[]).map(s=>`<option value="${esc(s.sensor)}" ${S.settings.sensor===s.sensor?"selected":""}>${esc(s.sensor)}${s.verified?" ✓":""}</option>`).join("")}</select></div></div>
+  <div class="btnrow" style="margin-top:12px"><button class="btn sm" id="ssave">Save defaults</button></div>
+  <h4 style="font-size:12px;margin:16px 0 6px">SENSOR SUPPORT</h4>
+  <table class="t"><tr><th>Sensor</th><th>Bands</th><th>Status</th></tr>${(S.sensors||[]).map(s=>`<tr><td>${esc(s.sensor)}</td><td style="font-size:11px">${esc((s.bands||[]).join(", "))}</td><td>${s.verified?'<span class="pill c">verified</span>':'<span class="pill">planned</span>'}</td></tr>`).join("")}</table>
+  <h4 style="font-size:12px;margin:16px 0 6px">REASONING PROVIDERS</h4>
+  <table class="t"><tr><th>Provider</th><th>Available</th></tr>${(S.providers||[]).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.available?'<span class="pill c">yes</span>':'<span class="pill">no</span>'}</td></tr>`).join("")}</table>
+  <div class="hint">The deterministic pipeline is always authoritative; providers only rephrase supplied evidence.</div></div></div>
+  <div><div class="card"><div class="ch">Benchmark (measured live)</div><div class="cb">
+  <div class="btnrow"><button class="btn sm" id="runbench">Run benchmark</button></div>
+  <div class="hint">Runs the full pipeline plus fixed queries on the bundled demo pair and reports real timings from this host. Nothing is shown until measured.</div>
+  <div id="benchbox" style="margin-top:10px">${S.bench?benchHTML():'<div class="empty">No benchmark run yet.</div>'}</div></div></div>
+  <div class="card" style="margin-top:12px"><div class="ch">About</div><div class="cb"><div class="kv">
+  <dt>Product</dt><dd>TerraLens AI</dd><dt>Version</dt><dd>${esc(v.version||"—")} (pipeline ${esc(v.pipeline_version||"—")}, build ${esc(v.build||"—")})</dd>
+  <dt>Algorithms</dt><dd><code>${esc(JSON.stringify(v.algorithms||{}))}</code></dd>
+  <dt>Mode</dt><dd>Fully offline · no API keys · deterministic (seed 42)</dd></div></div></div></div></div>`;
+  wireThemeTiles();
+  $("#ssave").onclick=()=>{S.settings.gsd=parseFloat($("#sg").value)||10;S.settings.k=parseInt($("#sk").value)||7;S.settings.adaptive=$("#sa").value==="1";S.settings.sensor=$("#ss").value;toast("Defaults saved")};
+  $("#runbench").onclick=async()=>{$("#benchbox").innerHTML='<span class="spin"></span> running…';
+    try{S.bench=(await api("/api/benchmark",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})).data;$("#benchbox").innerHTML=benchHTML()}catch(e){$("#benchbox").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+}
+function benchHTML(){const b=S.bench;return `<table class="t"><tr><th>Stage</th><th style="text-align:right">ms</th></tr>
+${Object.entries(b.stages_ms||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${v}</td></tr>`).join("")}
+<tr><td><b>total</b></td><td style="text-align:right"><b>${b.total_ms}</b></td></tr></table>
+<h4 style="font-size:12px;margin:10px 0 6px">QUERY LATENCY</h4><table class="t">${Object.entries(b.query_latency_ms||{}).map(([k,v])=>`<tr><td style="font-size:11px">${esc(k)}</td><td style="text-align:right">${v} ms</td></tr>`).join("")}</table>
+<div class="hint">Image ${b.image.width}×${b.image.height} → ${b.image.analysis_width}×${b.image.analysis_height} (${b.image.pixels} px) · peak RSS ${b.memory.peak_rss_mb} MB · ${esc(b.sample)}${b.sample2?" + "+esc(b.sample2):""}</div>`}
+
+/* ---------- chat ---------- */
+const DSUGG=["Describe this scene","How much of the area is water?","Where is the built-up area?","How many water bodies are there?","Are there any ships?","Count the roads","What is the vegetation cover?","What is the NDVI here?","Show the evidence behind this result"];
+const CSUG=["What changed between the two dates?","Did vegetation decrease?","Has the built-up area expanded?","Compare the land cover between the two dates"];
+function renderSugg(hasChange){const c=$("#sugg");c.innerHTML="";((hasChange?CSUG:[]).concat(DSUGG)).slice(0,9).forEach(s=>{const b=document.createElement("div");b.className="sg";b.textContent=s;b.onclick=()=>{$("#q").value=s;ask()};c.appendChild(b)})}
+function addMe(t){const d=document.createElement("div");d.className="msg me";d.textContent=t;$("#chat").appendChild(d);$("#chat").scrollTop=1e9}
+function addAI(text,ov,m){const d=document.createElement("div");d.className="msg ai";let h=md(text);h+='<div class="meta">';
+  if(m.intent)h+=`<span class="pill i">intent: ${esc(m.intent)}</span>`;
+  if(m.plan){h+=`<span class="pill">target: ${esc(m.plan.target||"")}</span><span class="pill">op: ${esc(m.plan.operation||"")}</span>`}
+  if(m.entities&&m.entities.length)h+=`<span class="pill">entities: ${esc(m.entities.join(", "))}</span>`;
+  if(m.objects&&m.objects.length)h+=`<span class="pill">objects: ${esc(m.objects.join(", "))}</span>`;
+  if(m.confidence!=null){const c=m.confidence;h+=`<span class="pill ${c>=0.7?"c":c>=0.5?"":"w"}">confidence ${(c*100).toFixed(0)}%</span>`}
+  if(m.ms!=null)h+=`<span class="pill">${m.ms} ms</span>`;h+='</div>';
+  if(m.plan&&(m.plan.tools||[]).length)h+=`<details class="ev"><summary>▸ Plan — interpretation → tools → evidence</summary><div class="evrow"><span class="k">tools</span><span>${esc(m.plan.tools.join(", "))}</span><span class="m">required evidence: ${esc((m.plan.required_evidence||[]).join(", "))}</span></div></details>`;
+  if(m.steps)h+=`<details class="ev" open><summary>▸ Pipeline trace — what the system did</summary>${m.steps.map((s,i)=>`<div class="evrow"><span class="k">step ${i+1}</span><span>${esc(s)}</span></div>`).join("")}</details>`;
+  if(m.reasoning&&!m.reasoning.refused)h+=`<details class="ev"><summary>▸ Grounded interpretation (cites evidence IDs)</summary><div style="font-size:12px">${md(m.reasoning.text||"")}</div></details>`;
+  const ev=m.evidence_v2&&m.evidence_v2.length?m.evidence_v2:m.evidence;
+  if(ev&&ev.length){h+='<details class="ev"><summary>▸ Evidence — how this was computed</summary>';
+    ev.forEach(e=>{let v=e.value==null?"":e.value;if(typeof v==="object")v=JSON.stringify(v).slice(0,200);
+      const id=e.evidence_id?`[${esc(e.evidence_id)}] `:"";const k=e.note||e.metric||e.type||"";
+      h+=`<div class="evrow"><span class="k">${id}${esc(k)}</span><span>${esc(v)}${e.unit?" "+esc(e.unit):""}</span><span class="m">${esc(e.method||"")}</span></div>`});h+='</details>'}
+  if(ov)h+=`<img class="ovthumb" src="${ov}"/>`;d.innerHTML=h;
+  if(ov)d.querySelector(".ovthumb").onclick=()=>modal(`<img src="${ov}"/>`);
+  $("#chat").appendChild(d);$("#chat").scrollTop=1e9}
+async function ask(){
+  const q=$("#q").value.trim();if(!q||!S.session)return;addMe(q);$("#q").value="";$("#send").disabled=true;
+  const load=document.createElement("div");load.className="msg ai";load.innerHTML='<span class="spin"></span> reasoning over scene evidence…';$("#chat").appendChild(load);
+  try{
+    if(S.explain){const r=(await api("/api/explain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:S.session,query:q})})).data;
+      load.remove();addAI(r.answer,r.overlay_image,{intent:r.intent,plan:r.plan,steps:r.steps,reasoning:r.reasoning,evidence_v2:r.evidence_v2,confidence:r.confidence,ms:r.ms});overlayAnswer(r.overlay_image)}
+    else{const r=await api("/api/query",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:S.session,query:q})});
+      load.remove();addAI(r.answer,r.overlay_image,{intent:r.intent,plan:r.plan,entities:r.entities,objects:r.objects,evidence:r.evidence,evidence_v2:r.evidence_v2,confidence:r.confidence,ms:r.ms});overlayAnswer(r.overlay_image)}
+    refreshEvidence();
+  }catch(e){load.remove();addAI("⚠️ "+e.message,null,{intent:"error"})}
+  $("#send").disabled=false;$("#q").focus();
+}
+function overlayAnswer(ov){if(!ov||!S.data)return;S.data.images.answer=ov;if(S.tab!=="answer"){S.tab="answer";if(["analyze","change","landcover","objects"].includes(S.view))mountViewer()}}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>

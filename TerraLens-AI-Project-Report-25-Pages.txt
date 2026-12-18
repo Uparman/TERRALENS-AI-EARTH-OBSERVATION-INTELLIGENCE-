@@ -1,0 +1,892 @@
+TERRALENS AI: SATELLITE IMAGE ANALYSIS
+Evidence-First Earth Observation and Experimental Land-Cover Classification
+
+PROJECT REPORT
+
+Prepared by: [Your name]
+Department / Institution: [Department, Institution]
+Course / Programme: [Course or programme]
+Supervisor: [Supervisor name]
+Submission date: [Date]
+
+Project version: TerraLens AI v2.1
+Document format: Plain text with 25 explicitly delimited pages
+
+This report is grounded in the TerraLens AI project README, architecture and
+algorithm documentation, training source, and checked-in experimental
+evaluation file. Replace the bracketed cover fields before submission.
+
+------------------------ END OF PAGE 01 OF 25 | COVER ------------------------
+======================================================================
+
+
+PAGE 02 OF 25 | ABSTRACT AND KEYWORDS
+======================================================================
+
+ABSTRACT
+
+TerraLens AI is an evidence-first platform for exploring satellite imagery
+through measured image analysis and natural-language queries. The application
+combines image validation and sensor metadata, spectral features, land-cover
+summaries, object and temporal-change analysis, visual overlays, and traceable
+evidence in a reproducible workflow. Its default land-cover engine is an
+unsupervised, rule-interpreted segmentation method; a separate supervised RGB
+classifier is available only as an experiment. That experiment maps 803
+labeled scenes into five classes, samples imagery at 64 by 64 pixels, and
+compares Random Forest with histogram-based gradient boosting using
+scene-level splits. On held-out test scenes, the selected model obtained
+65.77% pixel accuracy and 0.485 macro-F1. Sparse vegetation performed best
+(F1 0.769), while bare soil and water remained difficult. Official archive
+validation and test images are unlabeled, so the scores are internal
+held-out estimates, not official benchmark results. The classifier is not
+connected to production. The project prioritizes transparent measurements,
+explicit uncertainty, and auditable outputs over unsupported claims.
+
+KEYWORDS (5)
+
+Satellite imagery; land-cover classification; remote sensing;
+evidence-based AI; change detection.
+
+REPORT SCOPE
+
+This report covers both the complete TerraLens AI application and its
+experimental supervised land-cover study. All classifier scores are explicitly
+identified as internal results from labeled held-out scenes. They must not be
+interpreted as accuracy results for the current production segmentation
+pipeline or the archive's official unlabeled validation and test splits.
+
+======================================================================
+======================================================================
+
+
+PAGE 03 OF 25 | INTRODUCTION: CONTEXT
+======================================================================
+
+Earth-observation imagery is increasingly used to understand vegetation,
+water, settlements, land-use transitions, and environmental change. Satellite
+images cover large areas consistently, but converting pixels into defensible
+information is not automatic. Images may differ in spatial resolution,
+spectral bands, illumination, season, atmospheric conditions, and metadata.
+The same visible colour can represent different ground materials, while
+mixed pixels and small objects complicate interpretation.
+
+Remote-sensing software therefore faces two connected responsibilities.
+First, it must compute measurements from image data using methods that are
+appropriate to the available bands and metadata. Second, it should communicate
+uncertainty and method limitations instead of presenting inferred labels as
+ground truth. This is especially important when users ask for an area,
+percentage, count, or change summary that could influence a real decision.
+
+TerraLens AI v2.1 addresses this challenge with an evidence-first analysis
+workflow. Users can upload imagery, ask questions in plain English, inspect
+visual overlays, and review the evidence and methods behind the response. The
+application is designed to work offline by default. Natural language helps
+select and explain analyses; deterministic image-processing code is the source
+of the reported numerical measurements.
+
+The project is a practical integration of classical remote-sensing and
+computer-vision methods, an interactive interface, structured analysis
+services, and a separate experimental supervised classifier. This report
+describes the full system without overstating what its available evaluations
+prove.
+
+======================================================================
+======================================================================
+
+
+PAGE 04 OF 25 | INTRODUCTION: PROBLEM, OBJECTIVES, AND SCOPE
+======================================================================
+
+PROBLEM STATEMENT
+
+Many image-analysis tools return a class label or an AI-written answer without
+making it easy to inspect the pixels, method, or limitations behind that
+answer. A second problem is conflating a research experiment with a deployed
+system. In TerraLens AI, production land-cover segmentation is unsupervised
+and rule-interpreted, whereas the reported five-class supervised classifier
+is a separate experimental artifact. A technically sound report must keep
+these pathways distinct.
+
+PROJECT OBJECTIVES
+
+1. Provide an accessible interface for uploading, viewing, and analyzing
+   satellite or aerial imagery.
+2. Derive spectral, land-cover, object, spatial-statistics, and temporal
+   information from image data.
+3. Ground natural-language answers in computed results and attach traceable
+   evidence, visual proof, and uncertainty.
+4. Support reproducible analysis through versioned history, checksums, and
+   re-execution.
+5. Compare supervised classifiers on labeled scenes using image-level
+   partitions and class-aware evaluation metrics.
+
+SCOPE AND NON-GOALS
+
+The application supports RGB and certain RGB-plus-NIR workflows, but sensor
+tables beyond currently verified configurations remain planned. RGB-only
+indices are proxies rather than substitutes for NIR/SWIR measurements.
+Geographic areas depend on a correct ground sampling distance; without
+georeferencing, positions are image-space coordinates. The experimental
+classifier is not currently connected to production and has not been
+independently validated across regions or sensors.
+
+======================================================================
+======================================================================
+
+
+-PAGE 05 OF 25 | RELATED WORK: REMOTE SENSING AND LAND COVER
+======================================================================
+
+Land-cover classification is a central remote-sensing task: image pixels or
+regions are assigned thematic categories such as water, vegetation, built-up
+land, and bare ground. The DeepGlobe 2018 challenge helped establish a shared
+benchmark and vocabulary for parsing satellite imagery into land-cover
+classes [1]. TerraLens' labeled archive contains 803 training scenes and a
+six-source-class mask schema consistent with this type of land-cover task.
+For modeling, several source labels are consolidated into five broader
+classes.
+
+Optical satellite missions provide measurements at multiple wavelengths.
+Sentinel-2, for example, was designed to provide high-resolution optical
+observations for operational monitoring services [8]. Such multispectral
+data enable indices that combine reflectance in carefully selected bands.
+However, a model built only from red, green, and blue channels cannot recover
+information that was never measured. The difference is fundamental: RGB
+features can be useful for visual classification but cannot be treated as
+direct observations in near-infrared or shortwave-infrared wavelengths.
+
+Reliable mapping also depends on evaluation design. Remote-sensing accuracy
+assessment literature emphasizes reference data, sampling, and reporting
+class-level errors rather than relying on a single overall score [2, 3].
+Land-change area estimates require special care because classification
+errors can bias apparent area totals [4]. These principles inform this
+report's use of macro-F1, class supports, confusion matrices, and explicit
+caveats about the unlabeled official archive partitions.
+
+======================================================================
+======================================================================
+
+
+PAGE 06 OF 25 | RELATED WORK: CLASSIFIERS AND IMAGE METHODS
+======================================================================
+
+Random Forest is an ensemble method that combines randomized decision trees
+and is widely used for structured classification problems [5]. Gradient
+boosting builds an additive model in stages, successively fitting learners
+to reduce a chosen loss [6]. TerraLens compares a Random Forest with
+scikit-learn's histogram-based gradient-boosting classifier. Scikit-learn
+provides a standard machine-learning implementation and evaluation toolkit
+[7]; using a recognized library does not itself establish that a model
+generalizes to new places or sensors.
+
+Vegetation-index research shows why band choice matters. Tucker's classic
+vegetation measurement combines red and photographic infrared [9]. VARI is
+a visible-band vegetation proxy [10], and SAVI adjusts a vegetation index
+for soil background [11]. McFeeters' NDWI delineates open water from
+spectral measurements [12]. TerraLens follows a similar availability-aware
+principle: indices requiring absent bands are reported unavailable rather
+than silently replaced by visually similar formulas.
+
+For temporal analysis, images must be aligned before differences are
+interpreted. ORB is an efficient local-feature method for matching images
+[14], and RANSAC estimates a geometric model despite outlier matches [15].
+Otsu's thresholding method separates two groups using an image histogram
+[13]. These classical approaches are useful building blocks, but atmospheric
+variation, changing illumination, texture-poor areas, and incorrect
+registration can all affect the result. In TerraLens, registration quality
+is therefore recorded and influences change interpretation.
+
+======================================================================
+======================================================================
+
+
+-PAGE 07 OF 25 | PRELIMINARIES: INPUTS AND SPECTRAL FEATURES
+======================================================================
+
+An image is a two-dimensional array of pixels. An RGB image has red (R),
+green (G), and blue (B) intensity values. A multispectral image may add
+near-infrared (NIR) or shortwave-infrared (SWIR) channels. These channels
+are not interchangeable: spectral indices are defined for specific bands,
+and their physical interpretation depends on sensor calibration and input
+quality.
+
+The supervised experiment uses RGB data scaled to the interval [0, 1] and
+five derived channels. The features are Excess Green (ExG), Visible
+Atmospherically Resistant Index (VARI), a blue-red index, brightness, and
+saturation. Counting red, green, and blue separately gives eight scalar
+features per pixel.
+
+    ExG = 2G - R - B
+    VARI = (G - R) / (G + R - B + epsilon)
+    blue-red index = (B - R) / (B + R + epsilon)
+
+Here epsilon is a small positive value that prevents division by zero.
+Brightness is the maximum of the RGB channels. Saturation is the difference
+between the maximum and minimum RGB values divided by brightness, with a
+small stabilizing term. These engineered values may help distinguish colour
+patterns, but they remain transformations of visible RGB data rather than
+new sensor observations.
+
+The broader platform computes additional indices when required bands are
+available. With NIR, it can calculate NDVI, NDWI, SAVI, EVI, and GNDVI. RGB
+inputs support VARI, ExG, and a blue-red water proxy. MNDWI and NDBI require
+SWIR and are returned unavailable when that band is absent.
+
+======================================================================
+======================================================================
+
+
+-PAGE 08 OF 25 | PRELIMINARIES: CLASSIFICATION AND EVALUATION
+======================================================================
+
+The experimental label mapping consolidates the archive's source categories:
+
+  Source label(s)                    Target class
+  water                              water
+  agriculture_land, rangeland        sparse_vegetation
+  forest_land                        dense_vegetation
+  urban_land                         built_up
+  barren_land                        bare_soil
+  unknown                            ignored
+
+Pixel accuracy is the proportion of evaluated pixels assigned the correct
+class. For a class, precision = TP/(TP+FP), recall = TP/(TP+FN), and
+F1 = 2 * precision * recall / (precision + recall), where TP, FP, and FN
+are true positives, false positives, and false negatives. Macro-F1 is the
+unweighted average of the F1 scores of the five classes.
+
+Accuracy can look relatively strong when one class dominates. Macro-F1
+gives each class equal weight and is therefore useful for identifying poor
+minority-class performance. A confusion matrix complements both measures:
+each row is a true class and each column is a predicted class. It reveals
+which categories are mistaken for one another.
+
+  Accuracy = number of correct test pixels / total test pixels
+  Macro-F1 = (F1_water + F1_sparse + F1_dense + F1_built + F1_bare) / 5
+
+The class support is the number of reference pixels for each true class in
+the evaluation split. All metrics depend on label quality, sampling, and
+the representativeness of the held-out scenes. A score from one archive is
+not proof of transfer to other regions, dates, or sensors [2, 3].
+
+======================================================================
+======================================================================
+
+
+-PAGE 09 OF 25 | PROPOSED WORK: SYSTEM ARCHITECTURE
+======================================================================
+
+TerraLens separates image measurement, query planning, and response
+presentation. Uploaded bytes pass through validation and ingestion. The
+application builds a scene representation, computes features, and invokes
+specialized analysis modules. The results are assembled into a scene graph
+and an evidence record. A query planner translates natural language into a
+structured intent and selects operations over those computed results.
+
+  IMAGE / QUESTION
+        |
+        v
+  VALIDATION -> INGESTION -> FEATURE EXTRACTION
+                               |
+       +-----------------------+------------------------+
+       |                       |                        |
+       v                       v                        v
+  LAND COVER             OBJECT ANALYSIS          CHANGE ANALYSIS
+       +-----------------------+------------------------+
+                               |
+                               v
+                     SCENE GRAPH + EVIDENCE
+                               |
+               QUERY PLANNER / GROUNDED RESPONSE
+                               |
+                               v
+              OVERLAY + REPORT + REPRODUCIBLE HISTORY
+
+This architecture reduces the risk of unsupported numeric responses: the
+planner does not inspect pixels directly, and the explanation layer is
+presentational. The numerical source remains the deterministic image
+analysis result. A failed or unsupported analysis should be surfaced as
+unavailable or insufficient rather than replaced by an invented number.
+
+The system is modular. FastAPI routes and middleware are in app.py; core
+modules handle ingestion, features, land cover, objects, temporal analysis,
+query planning, evidence, AI reasoning, history, reports, and rendering.
+
+======================================================================
+======================================================================
+
+
+-PAGE 10 OF 25 | PROPOSED WORK: INGESTION AND SCENE PROCESSING
+======================================================================
+
+The application supports common raster formats including PNG, JPEG, TIFF,
+WebP, and BMP, as well as multi-band inputs. The ingestion and validation
+path records image dimensions, bands, bit depth, checksum, and coordinate
+reference system when present. Upload checks include file type, signature,
+size, and image dimensions. Sensor mapping is surfaced in a report; missing
+metadata is not silently inferred as fact.
+
+For a single-scene analysis, validated image bytes are stored in a session
+area under a safe name. The ingest step constructs a scene object and
+metadata report. Feature computation then produces image channels and
+indices, land-cover segmentation and summaries, spatial statistics, and
+renderable overlays. The evidence graph is seeded from those results and
+the analysis record is persisted for history and reproduction.
+
+This processing order matters. Later queries reuse computed scene
+information rather than initiating a separate untraceable source of numbers.
+Users can inspect the map workspace through layer toggles, opacity controls,
+pixel inspection, measuring and marking tools, and image-space coordinates
+when geographic coordinates are unavailable.
+
+The project supports generic RGB and RGB+NIR mappings today. Sentinel-2,
+Landsat, Planet, Cartosat, and Resourcesat mapping tables are presented as
+planned rather than complete capabilities. The report therefore describes
+the data-dependent functionality without implying universal sensor support.
+
+======================================================================
+======================================================================
+
+
+-PAGE 11 OF 25 | PROPOSED WORK: PRODUCTION LAND-COVER ENGINE
+======================================================================
+
+The production land-cover engine is an unsupervised pipeline, not the
+experimental classifier evaluated later in this report. It standardizes
+spectral and textural features, applies MiniBatch k-means with a
+deterministic seed, smooths the cluster map, and assigns semantic labels
+using rules based on the mean signatures of clusters. Scene-relative
+texture and edge cues help interpret clusters without relying exclusively
+on fixed absolute thresholds.
+
+The adaptive cluster-count heuristic estimates scene complexity from
+quantized colour signatures and texture variability, then bounds the
+suggested count between configured limits. A per-pixel uncertainty layer
+uses normalized distance to cluster centroids. Quality indicators are
+reported with a label ranging from high to insufficient and disclose which
+rules fired.
+
+These are useful inspection aids, not ground-truth estimates. The algorithm
+infers classes from visual properties and rules. RGB-only inputs rely on
+visible-band proxies and can confuse red-dominant water with bare soil.
+Images with no georeferencing remain image-space analyses, and area
+calculations depend on a correctly specified ground sampling distance.
+
+The production module is documented as “k-means + physics rules” and its
+labels are explicitly described as algorithmically inferred. The evaluation
+metrics for the supervised HistGradientBoosting model do not validate or
+change this production system. Keeping this boundary visible is essential
+when interpreting any TerraLens result.
+
+======================================================================
+======================================================================
+
+
+-PAGE 12 OF 25 | PROPOSED WORK: INDICES, OBJECTS, AND CHANGE
+======================================================================
+
+The spectral engine reports the selected index formula, band requirements,
+descriptive statistics, and a histogram. True NIR-dependent vegetation
+indices are calculated only if NIR is present. Visible-band proxies are
+named as proxies. An unavailable state is returned for SWIR-dependent
+indices when SWIR is not provided. This prevents a measurement from being
+silently redefined to fit the input.
+
+The object engine identifies connected components in class masks, uses
+top-hat blob detection for candidate bright targets or vessels, and can
+apply probabilistic Hough line detection to linear structures. Its scores
+are heuristic values based on visual properties; the project explicitly
+does not call them calibrated probabilities. Low contrast can cause misses,
+and wave crests can create false vessel candidates.
+
+For paired dates, TerraLens estimates image alignment with ORB features and
+RANSAC, with an ECC translation fallback. It histogram-matches images,
+uses shared class context, calculates change magnitude, applies Otsu
+thresholding, cleans the mask morphologically, and produces transitions,
+severity, hotspots, and quality details. Registration quality is recorded.
+Severity is gated by registration quality because a misaligned image can
+make unchanged edges appear to change.
+
+No single step removes all atmospheric, illumination, or seasonal
+differences. The system reports the method and quality context so that
+users can inspect a result instead of treating a change map as infallible.
+
+======================================================================
+======================================================================
+
+
+-PAGE 13 OF 25 | PROPOSED WORK: QUERY PLANNER AND EVIDENCE
+======================================================================
+
+TerraLens' query planner is decoupled from image-processing code. It maps
+plain-language questions into a structured taxonomy such as scene summary,
+land cover, spectral index, object count or location, temporal change,
+comparison, area estimation, spatial statistics, and evidence explanation.
+The resulting plan identifies the target, operation, required evidence,
+and tools.
+
+  QUERY -> INTERPRETATION -> TOOLS -> EVIDENCE -> ANSWER
+
+For example, “How much of this scene is water?” should invoke a land-cover
+or water-mask summary, obtain the computed class fraction and relevant
+metadata, and return a value with a visual mask. If the required band,
+georeferencing, or evidence is unavailable, the response should say so.
+The planner does not invent an area or directly calculate from raw pixels.
+
+Evidence items carry identifiers and can record type, source, method, value,
+confidence, and visualization. Users can inspect the analysis trace and
+request an explanation of how an answer was produced. Reports are
+self-contained HTML; versioned history allows users to reopen, duplicate,
+export, or re-run a stored analysis when inputs remain available.
+
+The default answer composer is deterministic and offline. Optional provider
+interfaces can explain supplied evidence, but the project design rejects
+measurements that the model invents. The AI layer is therefore an
+interpretation and presentation layer, not a remote-sensing sensor or
+independent measurement engine.
+
+======================================================================
+======================================================================
+
+
+--PAGE 14 OF 25 | EXPERIMENTAL DESIGN: DATA AND LABELS
+======================================================================
+
+The supervised experiment reads the labeled rows in the archive manifest
+and their RGB imagery and mask files. The archive has 803 labeled training
+scenes. Its official validation and test partitions contain 171 and 172
+scenes respectively, but their masks are missing. Those official partitions
+are therefore not used to calculate accuracy or F1 in the checked-in
+evaluation artifact.
+
+The source mask classes are water, agriculture land, rangeland, forest land,
+urban land, barren land, and unknown. Agriculture plus rangeland are mapped
+to sparse vegetation; forest becomes dense vegetation; urban becomes
+built-up; barren becomes bare soil; water remains water; unknown is ignored.
+The class merging simplifies the task but also removes distinctions between
+agriculture and rangeland and between detailed urban or forest subclasses.
+
+Image and mask dimensions are reduced to 64 by 64 pixels. RGB imagery is
+resized bilinearly while labels are resized using nearest-neighbor
+interpolation to avoid creating invalid mixed class colours. Scenes, rather
+than individual pixels, are split, which prevents pixels from one scene
+appearing in both training and evaluation. The split is stratified by each
+scene's dominant mapped class, and uses seed 42.
+
+The dataset is not a globally representative random sample. It has a
+particular label system, image source, spatial resolution, and set of
+acquisition conditions. Results must be interpreted within that scope.
+
+======================================================================
+======================================================================
+
+
+-PAGE 15 OF 25 | EXPERIMENTAL DESIGN: TRAINING PROCEDURE
+======================================================================
+
+For each labeled scene, the training script extracts RGB and five derived
+features at each resampled pixel. To limit dominance by large classes within
+individual scenes, training sampling is capped at 256 pixels per mapped
+class per scene. Random sampling is controlled using seed 42. Evaluation
+features include every mapped labeled pixel in the held-out scenes.
+
+The scene list is divided approximately 80% training, 10% validation, and
+10% test. The code first assigns 10% of scenes to test, then takes one
+ninth of the remaining scenes for validation. Both splits are stratified
+by dominant scene class. Training samples from the training scenes are
+then used to fit candidate estimators.
+
+The candidate comparison includes a Random Forest and a
+HistGradientBoosting classifier. The stored validation scores show a
+higher validation macro-F1 for HistGradientBoosting, which is selected for
+final scoring. The test set is held out from candidate selection. The
+evaluation file records split identifiers, feature definitions, class
+support, confusion matrices, fit times, prediction time, and caveats.
+
+The saved result is a reproducible internal experiment, but it does not
+replace a geographically independent evaluation. The archive's official
+valid/test masks remain unavailable. A later model trained on all labeled
+scenes, or a retrained model from another script invocation, should not
+inherit the same test claim unless the split and evaluation procedure are
+preserved.
+
+======================================================================
+======================================================================
+
+
+-PAGE 16 OF 25 | RESULTS: MAPPED CLASS DISTRIBUTION
+======================================================================
+
+The evaluation file reports mapped source-mask pixel counts at the
+64-by-64 sampling resolution. The six source classes become five target
+classes after merging agriculture and rangeland. The total is 3,287,417
+mapped source pixels. The percentages below are computed from these counts.
+
+  Target class          Pixels       Share        Distribution
+  Sparse vegetation     2,177,914     66.25%       #################
+  Dense vegetation        367,206     11.17%       ###
+  Built-up                355,402     10.81%       ###
+  Bare soil               277,971      8.46%       ##
+  Water                   108,924      3.31%       #
+  Total                 3,287,417    100.00%
+
+TEXT PIE-CHART KEY
+
+  Sparse vegetation 66.25% | Dense vegetation 11.17%
+  Built-up 10.81% | Bare soil 8.46% | Water 3.31%
+
+The dominant sparse-vegetation class covers roughly two thirds of the
+mapped labels. Water is the smallest category in this distribution. This
+imbalance is relevant to performance interpretation: a model can classify
+many common pixels correctly yet remain weak on less common categories.
+The per-class capped sampling procedure limits how many pixels from any
+one class are drawn from a single training scene, but it does not remove
+the underlying evaluation imbalance.
+
+This chart describes mapped label counts across the labeled archive scenes;
+it is not the observed class distribution of the capped training batch.
+
+======================================================================
+======================================================================
+
+
+--PAGE 17 OF 25 | RESULTS: VALIDATION MODEL COMPARISON
+======================================================================
+
+The evaluation artifact records the following validation results:
+
+  Candidate                         Accuracy       Macro-F1      Fit time
+  Random Forest                     0.6701          0.5161        9.83 s
+  HistGradientBoosting              0.6924          0.5401        9.76 s
+
+  Accuracy comparison (maximum scale shown: 100%)
+  RF   67.01%  ##################################################
+  HGB  69.24%  ####################################################
+
+  Macro-F1 comparison (maximum scale shown: 100%)
+  RF   51.61%  #####################################
+  HGB  54.01%  #######################################
+
+HistGradientBoosting improved validation accuracy by 2.23 percentage
+points and macro-F1 by 2.40 points relative to Random Forest. Its recorded
+fit time was similar in this run. The performance advantage is modest and
+specific to these internal validation scenes, features, class mappings,
+and estimator settings. It is not evidence that HistGradientBoosting
+will be better on a different region or sensor.
+
+Macro-F1 is emphasized because the class distribution is uneven. The
+candidate results show that both algorithms still have room to improve:
+the best validation macro-F1 is 0.5401, meaning average class F1 remains
+moderate rather than uniformly strong. The final held-out test metrics on
+the next pages are lower than validation, reinforcing the need to report
+both model-selection and test results.
+
+======================================================================
+======================================================================
+
+
+--PAGE 18 OF 25 | RESULTS: FINAL HELD-OUT TEST PERFORMANCE
+======================================================================
+
+The selected HistGradientBoosting model was evaluated on 331,578 labeled
+pixels from scenes held out from training and validation. Its recorded
+accuracy was 0.657691, or 65.77%. Macro-F1 was 0.484950, or 0.485 when
+rounded to three decimals.
+
+  Test metric                 Result
+  Pixel accuracy              65.77%
+  Macro-F1                     0.485
+  Evaluation pixels            331,578
+  Prediction time              1,695.51 ms
+
+Per-class test F1:
+
+  Water               0.350  |##################
+  Sparse vegetation   0.769  |#######################################
+  Dense vegetation    0.514  |##########################
+  Built-up            0.484  |########################
+  Bare soil           0.307  |###############
+
+Sparse vegetation is the strongest class. Water and bare soil have the
+lowest F1, indicating that errors in these classes remain substantial.
+Dense vegetation and built-up have intermediate performance. The accuracy
+is higher than macro-F1 because accuracy aggregates all pixels and the
+sparse-vegetation class has far greater support than water.
+
+The prediction time is the artifact's timing for the full test evaluation
+set on the environment used to produce it. No hardware specification or
+repeat-run distribution is provided, so this number should not be treated
+as a general throughput guarantee.
+
+======================================================================
+======================================================================
+
+
+--PAGE 19 OF 25 | RESULTS: CONFUSION MATRIX AND ERROR PATTERNS
+======================================================================
+
+The test confusion matrix is reproduced below. Rows are true classes;
+columns are predicted classes. Counts on the diagonal are correct
+predictions.
+
+  True \ Predicted       Water   Sparse veg.   Dense veg.   Built-up   Bare soil
+  Water                   3,300       2,134          781       3,753        291
+  Sparse vegetation       2,660     166,706        7,327      31,871     11,115
+  Dense vegetation        1,976      20,441       17,115         723        350
+  Built-up                  416      10,422          185      24,121      1,227
+  Bare soil                 240      14,259          556       2,775      6,834
+
+  True support            10,259     219,679       40,605      36,371     24,664
+
+The water row shows that 3,753 water pixels were predicted as built-up,
+more than the 3,300 correctly classified water pixels. Bare soil was
+frequently mapped as sparse vegetation (14,259 pixels), while dense
+vegetation also had substantial confusion with sparse vegetation
+(20,441 pixels). Built-up pixels were often classified as sparse
+vegetation (10,422 pixels). These cross-class patterns help explain
+why lower-frequency or spectrally similar classes have weaker F1 scores.
+
+The matrix reports counts, not spatial error shapes. A cluster of errors
+along boundaries and a scattered pattern can have the same counts but
+different operational implications. Spatially resolved error analysis
+and independent reference labels are necessary next steps.
+
+======================================================================
+======================================================================
+
+
+--PAGE 20 OF 25 | APPLICATION DEMONSTRATION RESULTS
+======================================================================
+
+The project README also reports a ground-truthed bi-temporal demonstration
+using a prepared pair of images with known edits. These application-level
+figures are separate from the supervised classifier scores.
+
+  Demonstration measure             Reference             Detected
+  Changed area                      4.47%                 3.67%
+  Applied translation               (+6, -4) pixels       5.2 px estimated
+  Translation magnitude             about 7.2 px           5.2 px
+  Dominant transition               vegetation -> bare    vegetation -> bare
+  Transition area                   --                    1.17 km2
+
+The system recovered the dominant vegetation-to-bare transition in the
+prepared demo, but reported a lower changed-area percentage than the
+reference edits. The translation estimate differs from the applied shift.
+The README notes that the demo includes clearings, an urban block, a
+reservoir, and a six-pixel horizontal / negative-four-pixel vertical shift.
+This is a useful smoke test of registration and change-analysis wiring, not
+a geographically representative benchmark.
+
+The demo illustrates the system's evidence-oriented style: output includes
+change maps, transitions, severity, hotspots, and traceable evidence.
+However, a controlled synthetic or hand-edited pair cannot establish
+accuracy under changing atmosphere, seasonal conditions, sensor response,
+or real operational data collection. Those require broader evaluation.
+
+======================================================================
+======================================================================
+
+
+-PAGE 21 OF 25 | DISCUSSION
+======================================================================
+
+The evaluation demonstrates both a useful baseline and a clear performance
+constraint. A 65.77% test accuracy is not sufficient by itself to describe
+the model. The macro-F1 of 0.485 and low water and bare-soil F1 reveal that
+performance differs sharply by class. A user viewing only the overall
+accuracy could overlook important failure modes.
+
+Scene-level splitting is a strength of the experiment because it avoids
+placing pixels from the same image on both sides of the train/test boundary.
+However, the split remains internal to one archive and image source.
+Generalization to another geography, sensor, season, or atmospheric
+condition remains untested. The official archive validation and test
+partitions cannot resolve this because they do not have reference masks.
+
+TerraLens' architectural contribution is not just the classifier. Its
+deterministic tool modules, query planner, evidence graph, map overlays,
+versioned history, and limitations reporting create a framework in which
+analysis can be inspected and reproduced. That makes the platform valuable
+for exploratory use, even while the supervised classifier remains
+experimental.
+
+The safest current interpretation is therefore: the internal model has
+promising performance for sparse vegetation and moderate-to-low performance
+for several other classes; the platform exposes measurements and caveats;
+neither result alone supports survey-grade area estimates or unattended
+policy decisions. Independent validation and operational monitoring are
+required before those uses.
+
+======================================================================
+======================================================================
+
+
+--PAGE 22 OF 25 | LIMITATIONS AND THREATS TO VALIDITY
+======================================================================
+
+1. Unlabeled official splits. The archive's official validation and test
+   scenes have no masks, so the experiment cannot claim a score on those
+   standard partitions.
+2. Limited domain coverage. All measured scores come from held-out scenes
+   within the same labeled archive; no region- or sensor-independent
+   benchmark is reported.
+3. RGB-only evidence. The classifier uses visible RGB and derived features.
+   It does not directly observe NIR or SWIR, reducing spectral information
+   for vegetation and water separation.
+4. Class imbalance. Sparse vegetation represents about 66.25% of mapped
+   source labels; water represents about 3.31%. Macro-F1 and per-class
+   metrics are essential for this reason.
+5. Label consolidation. Agriculture and rangeland are merged. Fine-grained
+   distinctions are not evaluated.
+6. Resolution reduction. Resampling to 64 by 64 loses image detail and can
+   suppress small or narrow features.
+7. Production boundary. The supervised model is marked experimental and
+   is not connected to the production analysis pipeline.
+8. Remote-sensing metadata. Area depends on ground sampling distance;
+   geolocation may be unavailable, leaving image-space coordinates.
+9. Illumination and atmosphere. Histogram matching and normalization
+   mitigate temporal differences but do not eliminate them.
+10. Heuristic outputs. Object scores and scene-relative labels are not
+    calibrated probabilities or authoritative ground truth.
+
+Together these limit external validity. The report presents the evidence
+available in the checked-in artifact and does not infer a production
+accuracy claim from an experimental result.
+
+======================================================================
+======================================================================
+
+
+PAGE 23 OF 25 | FUTURE WORK AND RECOMMENDATIONS
+======================================================================
+
+The most important next step is independent, representative reference
+data. Evaluation should be geographically stratified and include variation
+in sensors, seasons, land-cover mixtures, and image conditions. Test data
+should be held out by region or acquisition campaign rather than only by
+image, where metadata permits. The official archive partitions can be used
+only once trustworthy masks become available.
+
+Minority-class performance should be improved and monitored. Useful
+experiments include class weighting, balanced sampling across scenes,
+carefully designed augmentation, and larger or higher-resolution input
+patches. Each change should be selected with validation data, evaluated on
+an untouched test set, and reported with per-class precision, recall, F1,
+support, confusion matrices, and confidence intervals.
+
+Operational integration should be gated. The experimental model should
+remain separate until its output contract, uncertainty handling, input
+checks, fallback behavior, and acceptance thresholds have been tested.
+Model version, input checksum, class mapping, sensor metadata, and run
+configuration should be recorded with each result. Human review should be
+available for uncertain or high-impact outputs.
+
+Additional opportunities include improved georeferencing, explicit
+atmospheric and cloud handling, sensor-specific calibration, error-adjusted
+area estimates, spatially resolved validation, and usability evaluation.
+These improvements should preserve the platform's core rule: every numeric
+claim must be traceable to measured evidence and a stated method.
+
+======================================================================
+======================================================================
+
+
+PAGE 24 OF 25 | CONCLUSION (150 WORDS)
+======================================================================
+
+TerraLens AI demonstrates a practical, evidence-first approach to
+satellite-image analysis by combining deterministic computer-vision
+methods, structured query planning, visual overlays, and reproducible
+reports. Its experimental RGB land-cover classifier achieved 65.77% pixel
+accuracy and 0.485 macro-F1 on held-out scenes, with strong performance for
+sparse vegetation but weaker water and bare-soil recognition. The gap
+between overall accuracy and macro-F1, together with the imbalanced
+evaluation pixels, shows why class-wise measures and confusion matrices are
+essential. These results are internal: official validation and test images
+are unlabeled, and the classifier is not integrated into production. The
+application's demonstrated strengths are transparent measurement and
+explicit uncertainty, not universal mapping accuracy. Future work should
+integrate the model behind validation gates, test it on independent labeled
+regions and sensors, improve minority-class learning, add geospatial and
+atmospheric handling, and publish controlled benchmarks. Until then,
+outputs should support exploratory analysis rather than replace
+authoritative land-cover products or operational decision-making.
+
+Word count: 150 words (counted by whitespace-separated words).
+
+======================================================================
+======================================================================
+
+
+PAGE 25 OF 25 | REFERENCES (15 VALID SOURCES)
+======================================================================
+
+1. Demir, I., et al. (2018). DeepGlobe 2018: A Challenge to Parse the Earth
+   through Satellite Images. IEEE/CVF CVPR Workshops, 172-182.
+   https://doi.org/10.1109/CVPRW.2018.00031
+
+2. Congalton, R. G. (1991). A Review of Assessing the Accuracy of
+   Classifications of Remotely Sensed Data. Remote Sensing of Environment,
+   37(1), 35-46. https://doi.org/10.1016/0034-4257(91)90048-B
+
+3. Foody, G. M. (2002). Status of Land Cover Classification Accuracy
+   Assessment. Remote Sensing of Environment, 80(1), 185-201.
+   https://doi.org/10.1016/S0034-4257(01)00295-4
+
+4. Olofsson, P., et al. (2014). Good Practices for Estimating Area and
+   Assessing Accuracy of Land Change. Remote Sensing of Environment, 148,
+   42-57. https://doi.org/10.1016/j.rse.2014.02.015
+
+5. Breiman, L. (2001). Random Forests. Machine Learning, 45, 5-32.
+   https://doi.org/10.1023/A:1010933404324
+
+6. Friedman, J. H. (2001). Greedy Function Approximation: A Gradient
+   Boosting Machine. The Annals of Statistics, 29(5), 1189-1232.
+   https://doi.org/10.1214/aos/1013203451
+
+7. Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python.
+   Journal of Machine Learning Research, 12, 2825-2830.
+   https://jmlr.org/papers/v12/pedregosa11a.html
+
+8. Drusch, M., et al. (2012). Sentinel-2: ESA's Optical High-Resolution
+   Mission for GMES Operational Services. Remote Sensing of Environment,
+   120, 25-36. https://doi.org/10.1016/j.rse.2011.11.026
+
+9. Tucker, C. J. (1979). Red and Photographic Infrared Linear Combinations
+   for Monitoring Vegetation. Remote Sensing of Environment, 8(2), 127-150.
+   https://doi.org/10.1016/0034-4257(79)90013-0
+
+10. Gitelson, A. A., Kaufman, Y. J., & Merzlyak, M. N. (2002). Novel
+    Algorithms for Remote Estimation of Vegetation Fraction. Remote Sensing
+    of Environment, 80(1), 76-87.
+    https://doi.org/10.1016/S0034-4257(01)00289-9
+
+11. Huete, A. R. (1988). A Soil-Adjusted Vegetation Index (SAVI). Remote
+    Sensing of Environment, 25(3), 295-309.
+    https://doi.org/10.1016/0034-4257(88)90106-X
+
+12. McFeeters, S. K. (1996). The Use of the Normalized Difference Water
+    Index (NDWI) in the Delineation of Open Water Features. International
+    Journal of Remote Sensing, 17(7), 1425-1432.
+    https://doi.org/10.1080/01431169608948714
+
+13. Otsu, N. (1979). A Threshold Selection Method from Gray-Level
+    Histograms. IEEE Transactions on Systems, Man, and Cybernetics, 9(1),
+    62-66. https://doi.org/10.1109/TSMC.1979.4310076
+
+14. Rublee, E., Rabaud, V., Konolige, K., & Bradski, G. (2011). ORB: An
+    Efficient Alternative to SIFT or SURF. International Conference on
+    Computer Vision, 2564-2571.
+    https://doi.org/10.1109/ICCV.2011.6126544
+
+15. Fischler, M. A., & Bolles, R. C. (1981). Random Sample Consensus: A
+    Paradigm for Model Fitting with Applications to Image Analysis and
+    Automated Cartography. Communications of the ACM, 24(6), 381-395.
+    https://doi.org/10.1145/358669.358692
+
+PROJECT FILES CONSULTED
+
+README.md; docs/ARCHITECTURE.md; docs/ALGORITHMS.md; docs/LIMITATIONS.md;
+scripts/train_landcover.py; models/experimental_landcover/evaluation.json.
+These are project sources, separate from the 15 external references above.
+
